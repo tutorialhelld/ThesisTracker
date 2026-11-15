@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Sign in";
+    Layout = null; // standalone page, no navbar/footer from _Layout
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ThesisTracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+
+        <!-- LEFT: image / branding -->
+        <section class="auth-hero">
+            <div class="auth-hero__image"></div>
+
+            <div class="auth-brand">
+                <div class="auth-brand__crest">
+                    <!-- simple graduation cap crest -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#d9bf82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9l10-5 10 5-10 5-10-5z" />
+                        <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />
+                        <path d="M22 9v6" />
+                    </svg>
+                </div>
+                <div class="auth-brand__name">
+                    ThesisTracker
+                    <small>Institute Research Portal</small>
+                </div>
+            </div>
+
+            <div class="auth-hero__content">
+                <span class="auth-hero__eyebrow">Academic Research Management</span>
+                <h1 class="auth-hero__title">Guiding every thesis from proposal to defense.</h1>
+                <p class="auth-hero__text">
+                    A single place for students, advisers, and panelists to follow progress,
+                    manage submissions, and keep research on schedule.
+                </p>
+                <ul class="auth-points">
+                    <li>Track milestones and revisions</li>
+                    <li>Connect with advisers and panel members</li>
+                    <li>Keep your research records organized</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- RIGHT: cream panel -->
+        <section class="auth-panel">
+            <div class="auth-card">
+                <h2 class="auth-card__title">Welcome back</h2>
+                <p class="auth-card__subtitle">Sign in to continue to your research workspace.</p>
+
+                @* Your login form (textboxes + button) goes here later *@
+            </div>
+
+            <div class="auth-footer">&copy; 2026 ThesisTracker &middot; Institute Research Portal</div>
+        </section>
+
+    </div>
+</body>
+</html>
