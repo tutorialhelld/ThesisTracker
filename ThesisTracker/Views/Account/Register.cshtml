@@ -1,0 +1,112 @@
+@model ThesisTracker.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create account";
+    Layout = null; // standalone page, no navbar/footer from _Layout
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ThesisTracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+
+        <!-- LEFT: image / branding -->
+        <section class="auth-hero">
+            <div class="auth-hero__image"></div>
+
+            <div class="auth-brand">
+                <div class="auth-brand__crest">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#d9bf82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9l10-5 10 5-10 5-10-5z" />
+                        <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />
+                        <path d="M22 9v6" />
+                    </svg>
+                </div>
+                <div class="auth-brand__name">
+                    ThesisTracker
+                    <small>Institute Research Portal</small>
+                </div>
+            </div>
+
+            <div class="auth-hero__content">
+                <span class="auth-hero__eyebrow">Join the portal</span>
+                <h1 class="auth-hero__title">Start your research journey with the right support.</h1>
+                <p class="auth-hero__text">
+                    Students and faculty instructors can register here to manage thesis
+                    work, feedback, and deadlines in one place.
+                </p>
+                <ul class="auth-points">
+                    <li>Students submit and monitor their research</li>
+                    <li>Faculty instructors guide and review progress</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- RIGHT: cream panel -->
+        <section class="auth-panel">
+            <div class="auth-card">
+                <h2 class="auth-card__title">Create your account</h2>
+                <p class="auth-card__subtitle">Fill in your details to get started.</p>
+
+                <form asp-action="Register" method="post" class="auth-form" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+                    <div class="auth-field">
+                        <label asp-for="Role"></label>
+                        <select asp-for="Role" class="auth-input auth-select">
+                            <option value="">Select your role</option>
+                            <option value="Student">Student</option>
+                            <option value="Faculty">Faculty Instructor</option>
+                        </select>
+                        <span asp-validation-for="Role" class="auth-field-error"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label asp-for="FullName"></label>
+                        <input asp-for="FullName" class="auth-input" placeholder="Juan Dela Cruz" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="auth-field-error"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" class="auth-input" placeholder="you@school.edu" autocomplete="email" />
+                        <span asp-validation-for="Email" class="auth-field-error"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" class="auth-input" placeholder="At least 6 characters" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="auth-field-error"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label asp-for="ConfirmPassword"></label>
+                        <input asp-for="ConfirmPassword" class="auth-input" placeholder="Re-enter your password" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="auth-field-error"></span>
+                    </div>
+
+                    <button type="submit" class="auth-btn">Create account</button>
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account? <a asp-action="Login">Sign in</a>
+                </p>
+            </div>
+
+            <div class="auth-footer">&copy; 2026 ThesisTracker &middot; Institute Research Portal</div>
+        </section>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

@@ -1,4 +1,6 @@
-﻿@{
+﻿@model ThesisTracker.Models.LoginViewModel
+
+@{
     ViewData["Title"] = "Sign in";
     Layout = null; // standalone page, no navbar/footer from _Layout
 }
@@ -22,7 +24,6 @@
 
             <div class="auth-brand">
                 <div class="auth-brand__crest">
-                    <!-- simple graduation cap crest -->
                     <svg viewBox="0 0 24 24" fill="none" stroke="#d9bf82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 9l10-5 10 5-10 5-10-5z" />
                         <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />
@@ -39,7 +40,7 @@
                 <span class="auth-hero__eyebrow">Academic Research Management</span>
                 <h1 class="auth-hero__title">Guiding every thesis from proposal to defense.</h1>
                 <p class="auth-hero__text">
-                    A single place for students, advisers, and panelists to follow progress,
+                    A single place for students and faculty instructors to follow progress,
                     manage submissions, and keep research on schedule.
                 </p>
                 <ul class="auth-points">
@@ -56,12 +57,45 @@
                 <h2 class="auth-card__title">Welcome back</h2>
                 <p class="auth-card__subtitle">Sign in to continue to your research workspace.</p>
 
-                @* Your login form (textboxes + button) goes here later *@
+                @if (TempData["Success"] != null)
+                {
+                    <div class="auth-success">@TempData["Success"]</div>
+                }
+
+                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="auth-form" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+                    <div class="auth-field">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" class="auth-input" placeholder="you@school.edu" autocomplete="email" />
+                        <span asp-validation-for="Email" class="auth-field-error"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" class="auth-input" placeholder="Enter your password" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="auth-field-error"></span>
+                    </div>
+
+                    <label class="auth-check">
+                        <input asp-for="RememberMe" />
+                        <span>Remember me</span>
+                    </label>
+
+                    <button type="submit" class="auth-btn">Sign in</button>
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account? <a asp-action="Register">Create one</a>
+                </p>
             </div>
 
             <div class="auth-footer">&copy; 2026 ThesisTracker &middot; Institute Research Portal</div>
         </section>
 
     </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
 </body>
 </html>
