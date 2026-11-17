@@ -49,7 +49,7 @@ body.auth-body {
     inset: 0;
     z-index: -2;
     background-color: var(--green-dark);
-    background-image: url("/images/campus.jpg");
+    background-image: url("/images/add.jpg");
     background-size: cover;
     background-position: center;
 }
