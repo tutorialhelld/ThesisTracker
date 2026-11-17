@@ -11,6 +11,7 @@ namespace ThesisTracker.Data
         }
 
         public DbSet<UserAccount> Users => Set<UserAccount>();
+        public DbSet<CapstoneProject> CapstoneProjects => Set<CapstoneProject>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -20,6 +21,8 @@ namespace ThesisTracker.Data
             modelBuilder.Entity<UserAccount>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+
         }
     }
 }
