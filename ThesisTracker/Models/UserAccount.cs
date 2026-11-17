@@ -16,11 +16,9 @@ namespace ThesisTracker.Models
         [StringLength(100)]
         public string Email { get; set; } = string.Empty;
 
-        // Never store the plain password. This holds the hashed version.
         [Required]
         public string PasswordHash { get; set; } = string.Empty;
 
-        // "Student" or "Faculty"
         [Required]
         public string Role { get; set; } = string.Empty;
 

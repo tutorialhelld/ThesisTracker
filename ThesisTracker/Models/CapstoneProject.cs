@@ -6,5 +6,7 @@ namespace ThesisTracker.Models
     public class CapstoneProject
     {
         public int Id { get; set; }
+
+        
     }
 }

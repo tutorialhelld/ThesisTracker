@@ -21,7 +21,6 @@ namespace ThesisTracker.Controllers
             _context = context;
         }
 
-        // ---------- LOGIN ----------
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -60,7 +59,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        // ---------- REGISTER ----------
         [HttpGet]
         public IActionResult Register()
         {
@@ -74,7 +72,6 @@ namespace ThesisTracker.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            // Never trust the dropdown value alone
             if (!AllowedRoles.Contains(model.Role))
                 ModelState.AddModelError(nameof(model.Role), "Please select a valid role.");
 
@@ -104,7 +101,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // ---------- LOGOUT ----------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
@@ -112,8 +108,6 @@ namespace ThesisTracker.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction(nameof(Login));
         }
-
-        // ---------- helper ----------
         private async Task SignInUser(UserAccount user, bool rememberMe)
         {
             var claims = new List<Claim>

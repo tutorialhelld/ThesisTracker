@@ -1,6 +1,4 @@
-﻿/* ThesisTracker - Login / Register styling (simple cream theme)
-   Put this file in: wwwroot/css/login.css */
-
+﻿
 :root {
     --cream-50: #fdfaf3;
     --cream-100: #faf5e9;
@@ -24,14 +22,12 @@ body.auth-body {
     background: var(--cream-100);
 }
 
-/* ---------- Layout ---------- */
 .auth-shell {
     min-height: 100vh;
     display: grid;
     grid-template-columns: 1.1fr 1fr;
 }
 
-/* ---------- Left: image + text ---------- */
 .auth-hero {
     position: relative;
     display: flex;
@@ -42,8 +38,6 @@ body.auth-body {
     isolation: isolate;
 }
 
-/* Put your photo at wwwroot/images/campus.jpg.
-   If it's missing, the green background is shown instead. */
 .auth-hero__image {
     position: absolute;
     inset: 0;
@@ -54,7 +48,6 @@ body.auth-body {
     background-position: center;
 }
 
-/* dark overlay so the text is readable */
 .auth-hero::before {
     content: "";
     position: absolute;
@@ -147,7 +140,7 @@ body.auth-body {
         background: var(--gold);
     }
 
-/* ---------- Right: cream panel ---------- */
+
 .auth-panel {
     position: relative;
     display: flex;
@@ -190,7 +183,6 @@ body.auth-body {
     color: var(--ink-soft);
 }
 
-/* ---------- Form ---------- */
 .auth-form {
     display: grid;
     gap: 18px;
@@ -317,35 +309,3 @@ body.auth-body {
         text-decoration: none;
         border-bottom: 1px solid var(--gold-soft);
     }
-
-/* ---------- Mobile ---------- */
-@media (max-width: 991.98px) {
-    .auth-shell {
-        grid-template-columns: 1fr;
-    }
-
-    .auth-hero {
-        min-height: 300px;
-        padding: 110px 32px 36px;
-    }
-
-    .auth-brand {
-        top: 28px;
-        left: 32px;
-    }
-
-    .auth-hero__text,
-    .auth-points {
-        display: none;
-    }
-
-    .auth-panel {
-        padding: 40px 20px 72px;
-    }
-}
-
-@media (max-width: 480px) {
-    .auth-card {
-        padding: 32px 24px;
-    }
-}
