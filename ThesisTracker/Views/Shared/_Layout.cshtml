@@ -26,7 +26,7 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole("Student"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="CapstoneProjects" asp-action="Index">My Projects</a>

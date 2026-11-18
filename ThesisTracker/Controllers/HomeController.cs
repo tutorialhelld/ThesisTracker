@@ -17,14 +17,14 @@ namespace ThesisTracker.Controllers
         {
             _context = context;
         }
+
         public async Task<IActionResult> Index()
         {
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
 
-            var projects = _context.CapstoneProjects.AsQueryable();
-
-            if (!User.IsInRole("Faculty"))
-                projects = projects.Where(p => p.OwnerId == userId);
+            var projects = User.IsInRole("Student")
+                ? _context.CapstoneProjects.Where(p => p.OwnerId == userId)
+                : _context.CapstoneProjects.Where(p => false);
 
             return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
         }

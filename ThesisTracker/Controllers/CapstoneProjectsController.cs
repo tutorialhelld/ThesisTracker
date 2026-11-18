@@ -7,7 +7,7 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Student")]
     public class CapstoneProjectsController : Controller
     {
         private readonly ThesisTrackerContext _context;
@@ -26,17 +26,15 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return null;
-            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
+            if (project.OwnerId != CurrentUserId) return null;
 
             return project;
         }
 
         public async Task<IActionResult> Index(string? search)
         {
-            var projects = _context.CapstoneProjects.AsQueryable();
-
-            if (!User.IsInRole("Faculty"))
-                projects = projects.Where(p => p.OwnerId == CurrentUserId);
+            var projects = _context.CapstoneProjects
+                .Where(p => p.OwnerId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(search))
                 projects = projects.Where(p => p.Title.Contains(search) || p.Course.Contains(search));

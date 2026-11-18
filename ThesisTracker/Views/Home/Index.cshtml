@@ -1,19 +1,19 @@
 ﻿@model IEnumerable<ThesisTracker.Models.CapstoneProject>
 @{
     ViewData["Title"] = "Dashboard";
-    var isFaculty = User.IsInRole("Faculty");
+    var isStudent = User.IsInRole("Student");
 }
 
 <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
     <div>
         <h1 class="h3 mb-0">Dashboard</h1>
-        <small class="text-muted">
-            @(isFaculty ? "All student capstone projects" : "Your capstone projects")
-            (@Model.Count())
-        </small>
+        @if (isStudent)
+        {
+            <small class="text-muted">Your capstone projects (@Model.Count())</small>
+        }
     </div>
 
-    @if (!isFaculty)
+    @if (isStudent)
     {
         <a asp-controller="CapstoneProjects" asp-action="Create" class="btn btn-success">+ Add Project</a>
     }
@@ -27,10 +27,14 @@
 @if (!Model.Any())
 {
     <div class="border rounded p-5 text-center bg-light">
-        <p class="mb-3">You don't have any projects yet.</p>
-        @if (!isFaculty)
+        @if (isStudent)
         {
+            <p class="mb-3">You don't have any projects yet.</p>
             <a asp-controller="CapstoneProjects" asp-action="Create" class="btn btn-success">+ Add your first project</a>
+        }
+        else
+        {
+            <p class="mb-0">Nothing here yet.</p>
         }
     </div>
 }
