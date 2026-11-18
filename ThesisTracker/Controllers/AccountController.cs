@@ -95,7 +95,17 @@ namespace ThesisTracker.Controllers
             user.PasswordHash = _hasher.HashPassword(user, model.Password);
 
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+              
+                ModelState.AddModelError(nameof(model.Email), "This email is already registered.");
+                return View(model);
+            }
 
             TempData["Success"] = "Account created. You can now sign in.";
             return RedirectToAction(nameof(Login));
