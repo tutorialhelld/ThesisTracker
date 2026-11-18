@@ -1,0 +1,25 @@
+﻿@model ThesisTracker.Models.CapstoneProject
+@{
+    ViewData["Title"] = "Delete Capstone Project";
+}
+
+<h1 class="h3 mb-3">Delete Capstone Project</h1>
+
+<div class="alert alert-warning">Are you sure you want to delete this project? This cannot be undone.</div>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Title)</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Course)</dt>
+    <dd class="col-sm-9">@Model.Course</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DateCreated)</dt>
+    <dd class="col-sm-9">@Model.DateCreated.ToString("yyyy-MM-dd")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

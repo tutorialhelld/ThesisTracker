@@ -1,8 +1,8 @@
 ﻿@model ThesisTracker.Models.LoginViewModel
 
 @{
-    ViewData["Title"] = "Sign in";
-    Layout = null; // standalone page, no navbar/footer from _Layout
+    ViewData["Title"] = "Log in";
+    Layout = null;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -10,50 +10,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ThesisTracker</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
 <body class="auth-body">
     <div class="auth-shell">
 
         <section class="auth-hero">
-            <div class="auth-hero__image"></div>
-
-            <div class="auth-brand">
-                <div class="auth-brand__crest">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#d9bf82" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 9l10-5 10 5-10 5-10-5z" />
-                        <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />
-                        <path d="M22 9v6" />
-                    </svg>
-                </div>
-                <div class="auth-brand__name">
-                    ThesisTracker
-                    <small>Institute Research Portal</small>
-                </div>
-            </div>
-
-            <div class="auth-hero__content">
-                <span class="auth-hero__eyebrow">Academic Research Management</span>
-                <h1 class="auth-hero__title">Guiding every thesis from proposal to defense.</h1>
-                <p class="auth-hero__text">
-                    A single place for students and faculty instructors to follow progress,
-                    manage submissions, and keep research on schedule.
-                </p>
-                <ul class="auth-points">
-                    <li>Track milestones and revisions</li>
-                    <li>Connect with advisers and panel members</li>
-                    <li>Keep your research records organized</li>
-                </ul>
-            </div>
+            <h1>ThesisTracker</h1>
+            <p>Keep track of your capstone project, files and deadlines.</p>
         </section>
 
         <section class="auth-panel">
             <div class="auth-card">
-                <h2 class="auth-card__title">Welcome back</h2>
-                <p class="auth-card__subtitle">Sign in to continue to your research workspace.</p>
+                <h2>Log in</h2>
 
                 @if (TempData["Success"] != null)
                 {
@@ -65,30 +34,28 @@
 
                     <div class="auth-field">
                         <label asp-for="Email"></label>
-                        <input asp-for="Email" class="auth-input" placeholder="you@school.edu" autocomplete="email" />
+                        <input asp-for="Email" class="auth-input" autocomplete="email" />
                         <span asp-validation-for="Email" class="auth-field-error"></span>
                     </div>
 
                     <div class="auth-field">
                         <label asp-for="Password"></label>
-                        <input asp-for="Password" class="auth-input" placeholder="Enter your password" autocomplete="current-password" />
+                        <input asp-for="Password" class="auth-input" autocomplete="current-password" />
                         <span asp-validation-for="Password" class="auth-field-error"></span>
                     </div>
 
                     <label class="auth-check">
                         <input asp-for="RememberMe" />
-                        <span>Remember me</span>
+                        <span>Keep me logged in</span>
                     </label>
 
-                    <button type="submit" class="auth-btn">Sign in</button>
+                    <button type="submit" class="auth-btn">Log in</button>
                 </form>
 
                 <p class="auth-switch">
-                    Don't have an account? <a asp-action="Register">Create one</a>
+                    No account yet? <a asp-action="Register">Register</a>
                 </p>
             </div>
-
-            <div class="auth-footer">&copy; 2026 ThesisTracker &middot; Institute Research Portal</div>
         </section>
 
     </div>

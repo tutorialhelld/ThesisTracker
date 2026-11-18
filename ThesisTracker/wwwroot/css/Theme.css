@@ -1,0 +1,122 @@
+﻿:root {
+    --cream: #faf5e9;
+    --cream-light: #fdfaf3;
+    --border: #e3d8bd;
+    --text: #2b2a26;
+    --muted: #6b675c;
+    --green: #2f4a3a;
+    --green-dark: #1f3228;
+    --gold: #b8913f;
+}
+
+html {
+    background: var(--cream);
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+}
+
+.brand-font {
+    font-family: "Playfair Display", Georgia, serif;
+}
+
+.app-navbar {
+    background: var(--green);
+    border-bottom: 3px solid var(--gold);
+}
+
+    .app-navbar .navbar-brand {
+        color: #fff;
+        font-size: 1.4rem;
+    }
+
+    .app-navbar .nav-link {
+        color: rgba(255, 255, 255, .85);
+    }
+
+        .app-navbar .nav-link:hover {
+            color: #fff;
+        }
+
+    .app-navbar .navbar-text {
+        color: #e8dcc0;
+    }
+
+        .app-navbar .navbar-text strong {
+            color: #fff;
+        }
+
+    .app-navbar .badge {
+        background: var(--gold);
+        color: #fff;
+    }
+
+.footer {
+    background: transparent;
+    border-top: 1px solid var(--border) !important;
+}
+
+.card {
+    background: var(--cream-light);
+    border: 1px solid var(--border);
+}
+
+.card-footer,
+.bg-white {
+    background: var(--cream-light) !important;
+    border-top: 1px solid var(--border);
+}
+
+.bg-light {
+    background: var(--cream-light) !important;
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: var(--cream-light);
+}
+
+.form-control,
+.form-select {
+    background: #fff;
+    border-color: var(--border);
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 .2rem rgba(47, 74, 58, .15);
+    }
+
+.btn-success,
+.btn-primary {
+    background: var(--green);
+    border-color: var(--green);
+}
+
+    .btn-success:hover,
+    .btn-primary:hover {
+        background: var(--green-dark);
+        border-color: var(--green-dark);
+    }
+
+.btn-outline-primary {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+    .btn-outline-primary:hover {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+a {
+    color: var(--green);
+}
+
+    a:hover {
+        color: var(--green-dark);
+    }

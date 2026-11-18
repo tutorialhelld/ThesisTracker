@@ -1,0 +1,44 @@
+﻿@model ThesisTracker.Models.CapstoneProject
+@{
+    ViewData["Title"] = "Edit Capstone Project";
+}
+
+<h1 class="h3 mb-3">Edit Capstone Project</h1>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Course" class="form-label"></label>
+        <input asp-for="Course" class="form-control" />
+        <span asp-validation-for="Course" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="GroupMembers" class="form-label"></label>
+        <input asp-for="GroupMembers" class="form-control" />
+        <span asp-validation-for="GroupMembers" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AdviserName" class="form-label"></label>
+        <input asp-for="AdviserName" class="form-control" />
+        <span asp-validation-for="AdviserName" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Save Changes</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

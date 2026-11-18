@@ -1,0 +1,27 @@
+﻿@model ThesisTracker.Models.CapstoneProject
+@{
+    ViewData["Title"] = "Project Details";
+}
+
+<h1 class="h3 mb-3">@Model.Title</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Course)</dt>
+    <dd class="col-sm-9">@Model.Course</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Description)</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.GroupMembers)</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.GroupMembers) ? "-" : Model.GroupMembers)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.AdviserName)</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.AdviserName) ? "-" : Model.AdviserName)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DateCreated)</dt>
+    <dd class="col-sm-9">@Model.DateCreated.ToString("yyyy-MM-dd")</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+<a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+<a asp-action="Index" class="btn btn-link">Back to list</a>

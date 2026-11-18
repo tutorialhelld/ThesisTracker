@@ -1,34 +1,45 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ThesisTracker.Data;
 using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly ThesisTrackerContext _context;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ThesisTrackerContext context)
         {
-            _logger = logger;
+            _context = context;
+        }
+        public async Task<IActionResult> Index()
+        {
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
+
+            var projects = _context.CapstoneProjects.AsQueryable();
+
+            if (!User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.OwnerId == userId);
+
+            return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
         }
 
-        public IActionResult Index()
-        {
-            return View();
-        }
-
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
-
-   
     }
 }

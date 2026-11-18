@@ -1,0 +1,138 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ThesisTracker.Data;
+using ThesisTracker.Models;
+
+namespace ThesisTracker.Controllers
+{
+    [Authorize]
+    public class CapstoneProjectsController : Controller
+    {
+        private readonly ThesisTrackerContext _context;
+
+        public CapstoneProjectsController(ThesisTrackerContext context)
+        {
+            _context = context;
+        }
+
+        private int CurrentUserId =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+
+        private async Task<CapstoneProject?> FindProjectAsync(int? id)
+        {
+            if (id == null) return null;
+
+            var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == id);
+            if (project == null) return null;
+            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
+
+            return project;
+        }
+
+        public async Task<IActionResult> Index(string? search)
+        {
+            var projects = _context.CapstoneProjects.AsQueryable();
+
+            if (!User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.OwnerId == CurrentUserId);
+
+            if (!string.IsNullOrWhiteSpace(search))
+                projects = projects.Where(p => p.Title.Contains(search) || p.Course.Contains(search));
+
+            ViewData["CurrentSearch"] = search;
+            return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
+        }
+
+        public async Task<IActionResult> Details(int? id)
+        {
+            var project = await FindProjectAsync(id);
+            if (project == null) return NotFound();
+
+            return View(project);
+        }
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View(new CapstoneProject());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            [Bind("Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject project)
+        {
+            if (!ModelState.IsValid)
+                return View(project);
+
+            project.OwnerId = CurrentUserId;
+            project.DateCreated = DateTime.Now;
+
+            _context.Add(project);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Capstone project created.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            var project = await FindProjectAsync(id);
+            if (project == null) return NotFound();
+
+            return View(project);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject input)
+        {
+            if (id != input.Id) return NotFound();
+
+            var project = await FindProjectAsync(id);
+            if (project == null) return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(input);
+
+            project.Title = input.Title;
+            project.Description = input.Description;
+            project.Course = input.Course;
+            project.GroupMembers = input.GroupMembers;
+            project.AdviserName = input.AdviserName;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Capstone project updated.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            var project = await FindProjectAsync(id);
+            if (project == null) return NotFound();
+
+            return View(project);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var project = await FindProjectAsync(id);
+            if (project == null) return NotFound();
+
+            _context.CapstoneProjects.Remove(project);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Capstone project deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}

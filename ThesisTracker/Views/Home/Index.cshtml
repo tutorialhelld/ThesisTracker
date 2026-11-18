@@ -1,8 +1,61 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<ThesisTracker.Models.CapstoneProject>
+@{
+    ViewData["Title"] = "Dashboard";
+    var isFaculty = User.IsInRole("Faculty");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Dashboard</h1>
+        <small class="text-muted">
+            @(isFaculty ? "All student capstone projects" : "Your capstone projects")
+            (@Model.Count())
+        </small>
+    </div>
+
+    @if (!isFaculty)
+    {
+        <a asp-controller="CapstoneProjects" asp-action="Create" class="btn btn-success">+ Add Project</a>
+    }
 </div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="border rounded p-5 text-center bg-light">
+        <p class="mb-3">You don't have any projects yet.</p>
+        @if (!isFaculty)
+        {
+            <a asp-controller="CapstoneProjects" asp-action="Create" class="btn btn-success">+ Add your first project</a>
+        }
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@item.Course</h6>
+                        <p class="card-text">
+                            @(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)
+                        </p>
+                        <small class="text-muted">Adviser: @(string.IsNullOrWhiteSpace(item.AdviserName) ? "-" : item.AdviserName)</small>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                        <a asp-controller="CapstoneProjects" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-controller="CapstoneProjects" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

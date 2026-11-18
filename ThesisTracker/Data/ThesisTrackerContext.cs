@@ -17,7 +17,6 @@ namespace ThesisTracker.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // No two accounts can share the same email
             modelBuilder.Entity<UserAccount>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
