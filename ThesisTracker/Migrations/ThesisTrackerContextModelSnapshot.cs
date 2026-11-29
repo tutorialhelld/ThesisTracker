@@ -22,6 +22,54 @@ namespace ThesisTracker.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ThesisTracker.Models.CapstoneDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<byte[]>("FileContent")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapstoneProjectId");
+
+                    b.ToTable("CapstoneDocuments");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.CapstoneProject", b =>
                 {
                     b.Property<int>("Id")
@@ -103,12 +151,23 @@ namespace ThesisTracker.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ThesisTracker.Models.CapstoneDocument", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany()
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.CapstoneProject", b =>
                 {
                     b.HasOne("ThesisTracker.Models.UserAccount", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Owner");

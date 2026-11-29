@@ -5,13 +5,13 @@ namespace ThesisTracker.Data
 {
     public class ThesisTrackerContext : DbContext
     {
-        public ThesisTrackerContext(DbContextOptions<ThesisTrackerContext> options)
-            : base(options)
+        public ThesisTrackerContext(DbContextOptions<ThesisTrackerContext> options) : base(options)
         {
         }
 
-        public DbSet<UserAccount> Users => Set<UserAccount>();
-        public DbSet<CapstoneProject> CapstoneProjects => Set<CapstoneProject>();
+        public DbSet<UserAccount> Users { get; set; }
+        public DbSet<CapstoneProject> CapstoneProjects { get; set; }
+        public DbSet<CapstoneDocument> CapstoneDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -21,7 +21,17 @@ namespace ThesisTracker.Data
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
+            modelBuilder.Entity<CapstoneProject>()
+                .HasOne(p => p.Owner)
+                .WithMany()
+                .HasForeignKey(p => p.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<CapstoneDocument>()
+                .HasOne(d => d.CapstoneProject)
+                .WithMany()
+                .HasForeignKey(d => d.CapstoneProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

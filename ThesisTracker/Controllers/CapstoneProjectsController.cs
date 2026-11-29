@@ -7,7 +7,7 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    [Authorize(Roles = "Student")]
+    [Authorize]
     public class CapstoneProjectsController : Controller
     {
         private readonly ThesisTrackerContext _context;
@@ -24,17 +24,31 @@ namespace ThesisTracker.Controllers
         {
             if (id == null) return null;
 
-            var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == id);
+            var project = await _context.CapstoneProjects
+                .Include(p => p.Owner)
+                .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return null;
-            if (project.OwnerId != CurrentUserId) return null;
+            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
 
             return project;
+        }
+
+        private async Task<CapstoneProject?> FindOwnProjectAsync(int? id)
+        {
+            if (id == null) return null;
+
+            return await _context.CapstoneProjects
+                .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId);
         }
 
         public async Task<IActionResult> Index(string? search)
         {
             var projects = _context.CapstoneProjects
-                .Where(p => p.OwnerId == CurrentUserId);
+                .Include(p => p.Owner)
+                .AsQueryable();
+
+            if (!User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.OwnerId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(search))
                 projects = projects.Where(p => p.Title.Contains(search) || p.Course.Contains(search));
@@ -52,6 +66,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Student")]
         public IActionResult Create()
         {
             return View(new CapstoneProject());
@@ -59,6 +74,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> Create(
             [Bind("Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject project)
         {
@@ -111,9 +127,10 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> Delete(int? id)
         {
-            var project = await FindProjectAsync(id);
+            var project = await FindOwnProjectAsync(id);
             if (project == null) return NotFound();
 
             return View(project);
@@ -121,9 +138,10 @@ namespace ThesisTracker.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var project = await FindProjectAsync(id);
+            var project = await FindOwnProjectAsync(id);
             if (project == null) return NotFound();
 
             _context.CapstoneProjects.Remove(project);

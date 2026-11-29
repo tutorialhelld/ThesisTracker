@@ -1,0 +1,31 @@
+﻿@model ThesisTracker.Models.CapstoneDocument
+
+@{
+    ViewData["Title"] = "Document Details";
+}
+
+<h1 class="h3 mt-4 mb-3">@ViewData["Title"]</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Title)</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DocumentType)</dt>
+    <dd class="col-sm-9">@Model.DocumentType</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FileName)</dt>
+    <dd class="col-sm-9">@Model.FileName</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FileSize)</dt>
+    <dd class="col-sm-9">@((Model.FileSize / 1024.0).ToString("0.#")) KB</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.UploadedAt)</dt>
+    <dd class="col-sm-9">@Model.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
+</dl>
+
+<a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-success">Download File</a>
+@if (User.IsInRole("Student"))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+}
+<a asp-action="Index" asp-route-projectId="@Model.CapstoneProjectId" class="btn btn-link">Back to list</a>

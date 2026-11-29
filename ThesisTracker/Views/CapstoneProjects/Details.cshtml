@@ -6,6 +6,12 @@
 <h1 class="h3 mb-3">@Model.Title</h1>
 
 <dl class="row">
+    @if (User.IsInRole("Faculty"))
+    {
+        <dt class="col-sm-3">Student</dt>
+        <dd class="col-sm-9">@(Model.Owner?.FullName ?? "-")</dd>
+    }
+
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Course)</dt>
     <dd class="col-sm-9">@Model.Course</dd>
 
@@ -22,6 +28,10 @@
     <dd class="col-sm-9">@Model.DateCreated.ToString("yyyy-MM-dd")</dd>
 </dl>
 
+<a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Documents</a>
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
-<a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+@if (User.IsInRole("Student"))
+{
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+}
 <a asp-action="Index" class="btn btn-link">Back to list</a>

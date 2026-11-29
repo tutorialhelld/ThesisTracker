@@ -18,13 +18,15 @@ namespace ThesisTracker.Controllers
             _context = context;
         }
 
+        // Dashboard: students see their own projects, faculty instructors see all student projects
         public async Task<IActionResult> Index()
         {
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
 
-            var projects = User.IsInRole("Student")
-                ? _context.CapstoneProjects.Where(p => p.OwnerId == userId)
-                : _context.CapstoneProjects.Where(p => false);
+            var projects = _context.CapstoneProjects.Include(p => p.Owner).AsQueryable();
+
+            if (!User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.OwnerId == userId);
 
             return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
         }

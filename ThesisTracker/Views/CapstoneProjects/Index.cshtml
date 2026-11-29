@@ -1,11 +1,15 @@
 ﻿@model IEnumerable<ThesisTracker.Models.CapstoneProject>
 @{
-    ViewData["Title"] = "My Capstone Projects";
+    var isFaculty = User.IsInRole("Faculty");
+    ViewData["Title"] = isFaculty ? "Student Capstone Projects" : "My Capstone Projects";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">My Capstone Projects</h1>
-    <a asp-action="Create" class="btn btn-success">+ New Project</a>
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (!isFaculty)
+    {
+        <a asp-action="Create" class="btn btn-success">+ New Project</a>
+    }
 </div>
 
 @if (TempData["Success"] != null)
@@ -26,7 +30,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">No capstone projects yet. Click "New Project" to add one.</p>
+    <p class="text-muted">No capstone projects yet.</p>
 }
 else
 {
@@ -34,6 +38,10 @@ else
         <thead>
             <tr>
                 <th>@Html.DisplayNameFor(m => m.Title)</th>
+                @if (isFaculty)
+                {
+                    <th>Student</th>
+                }
                 <th>@Html.DisplayNameFor(m => m.Course)</th>
                 <th>@Html.DisplayNameFor(m => m.AdviserName)</th>
                 <th>@Html.DisplayNameFor(m => m.DateCreated)</th>
@@ -45,13 +53,20 @@ else
             {
                 <tr>
                     <td>@item.Title</td>
+                    @if (isFaculty)
+                    {
+                        <td>@(item.Owner?.FullName ?? "-")</td>
+                    }
                     <td>@item.Course</td>
                     <td>@item.AdviserName</td>
                     <td>@item.DateCreated.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        @if (!isFaculty)
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
                     </td>
                 </tr>
             }

@@ -2,15 +2,15 @@
 @{
     ViewData["Title"] = "Dashboard";
     var isStudent = User.IsInRole("Student");
+    var isFaculty = User.IsInRole("Faculty");
 }
 
 <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
     <div>
         <h1 class="h3 mb-0">Dashboard</h1>
-        @if (isStudent)
-        {
-            <small class="text-muted">Your capstone projects (@Model.Count())</small>
-        }
+        <small class="text-muted">
+            @(isFaculty ? "Student capstone projects" : "Your capstone projects") (@Model.Count())
+        </small>
     </div>
 
     @if (isStudent)
@@ -34,7 +34,7 @@
         }
         else
         {
-            <p class="mb-0">Nothing here yet.</p>
+            <p class="mb-0">No student projects yet.</p>
         }
     </div>
 }
@@ -51,12 +51,20 @@ else
                         <p class="card-text">
                             @(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)
                         </p>
-                        <small class="text-muted">Adviser: @(string.IsNullOrWhiteSpace(item.AdviserName) ? "-" : item.AdviserName)</small>
+                        <small class="text-muted d-block">Adviser: @(string.IsNullOrWhiteSpace(item.AdviserName) ? "-" : item.AdviserName)</small>
+                        @if (isFaculty)
+                        {
+                            <small class="text-muted d-block">Student: @(item.Owner?.FullName ?? "-")</small>
+                        }
                     </div>
                     <div class="card-footer bg-white">
                         <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                        <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@item.Id" class="btn btn-sm btn-outline-success">Documents</a>
                         <a asp-controller="CapstoneProjects" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a asp-controller="CapstoneProjects" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        @if (isStudent)
+                        {
+                            <a asp-controller="CapstoneProjects" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
                     </div>
                 </div>
             </div>

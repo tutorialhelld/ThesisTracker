@@ -1,0 +1,46 @@
+﻿@model ThesisTracker.Models.DocumentFormViewModel
+
+@{
+    ViewData["Title"] = "Submit Capstone Document";
+}
+
+<h1 class="h3 mt-4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="CapstoneProjectId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Chapter 1 - Introduction" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DocumentType" class="form-label"></label>
+                <select asp-for="DocumentType" class="form-select"
+                        asp-items="@(new SelectList(ThesisTracker.Models.CapstoneDocument.DocumentTypes))">
+                    <option value="">Select document type</option>
+                </select>
+                <span asp-validation-for="DocumentType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="File" class="form-label"></label>
+                <input asp-for="File" class="form-control" accept=".pdf,.doc,.docx" />
+                <span asp-validation-for="File" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Submit</button>
+            <a asp-action="Index" asp-route-projectId="@Model.CapstoneProjectId" class="btn btn-link">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
