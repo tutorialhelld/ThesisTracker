@@ -18,7 +18,6 @@ namespace ThesisTracker.Controllers
             _context = context;
         }
 
-        // Dashboard: students see their own projects, faculty instructors see all student projects
         public async Task<IActionResult> Index()
         {
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
