@@ -6,7 +6,7 @@
 <h1 class="h3 mb-3">@Model.Title</h1>
 
 <dl class="row">
-    @if (User.IsInRole("Faculty"))
+    @if (!User.IsInRole("Student"))
     {
         <dt class="col-sm-3">Student</dt>
         <dd class="col-sm-9">@(Model.Owner?.FullName ?? "-")</dd>
@@ -43,8 +43,12 @@
 <a asp-controller="ProjectTasks" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Milestones</a>
 <a asp-controller="Deadlines" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Deadlines</a>
 <a asp-controller="Panelists" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Panelists</a>
+<a asp-controller="DefenseSchedules" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Defense Schedule</a>
 <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Documents</a>
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+@if (!User.IsInRole("Administrator"))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+}
 @if (User.IsInRole("Student"))
 {
     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>

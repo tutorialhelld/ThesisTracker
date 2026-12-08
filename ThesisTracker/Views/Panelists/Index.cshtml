@@ -2,7 +2,7 @@
 
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
-    var isFaculty = User.IsInRole("Faculty");
+    var canManage = User.IsInRole("Faculty") || User.IsInRole("Administrator");
     ViewData["Title"] = "Assigned Panelists";
 }
 
@@ -15,7 +15,7 @@
 }
 
 <p>
-    @if (isFaculty)
+    @if (canManage)
     {
         <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Add Panelist</a>
     }
@@ -52,7 +52,7 @@
                     <td>@p.Role</td>
                     <td>@(string.IsNullOrWhiteSpace(p.Email) ? "-" : p.Email)</td>
                     <td class="text-end text-nowrap">
-                        @if (isFaculty)
+                        @if (canManage)
                         {
                             <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                             <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Delete</a>
@@ -67,6 +67,6 @@
 @if (!Model.Any())
 {
     <p class="text-muted">
-        @(isFaculty ? "No panelists added yet." : "Your adviser has not added panelists yet.")
+        @(canManage ? "No panelists added yet." : "Your adviser has not added panelists yet.")
     </p>
 }

@@ -3,13 +3,15 @@
     ViewData["Title"] = "Dashboard";
     var isStudent = User.IsInRole("Student");
     var isFaculty = User.IsInRole("Faculty");
+    var isAdmin = User.IsInRole("Administrator");
 }
 
 <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
     <div>
         <h1 class="h3 mb-0">Dashboard</h1>
         <small class="text-muted">
-            @(isFaculty ? "Student capstone projects" : "Your capstone projects") (@Model.Count())
+            @(isAdmin ? "Recent capstone projects" : isFaculty ? "Student capstone projects" : "Your capstone projects")
+            (@Model.Count())
         </small>
     </div>
 
@@ -22,6 +24,45 @@
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (isAdmin)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h2 mb-0">@ViewData["StudentCount"]</div><small class="text-muted">Students</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h2 mb-0">@ViewData["FacultyCount"]</div><small class="text-muted">Faculty Instructors</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h2 mb-0">@ViewData["ProjectCount"]</div><small class="text-muted">Capstone Projects</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h2 mb-0">@ViewData["DocumentCount"]</div><small class="text-muted">Documents</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p>
+        <a asp-controller="Users" asp-action="Index" class="btn btn-success">Manage Users</a>
+        <a asp-controller="CapstoneProjects" asp-action="Index" class="btn btn-outline-success">All Projects</a>
+    </p>
 }
 
 @if (!Model.Any())
@@ -52,19 +93,22 @@ else
                             @(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)
                         </p>
                         <small class="text-muted d-block">Adviser: @(string.IsNullOrWhiteSpace(item.AdviserName) ? "-" : item.AdviserName)</small>
+                        @if (!isStudent)
+                        {
+                            <small class="text-muted d-block">Student: @(item.Owner?.FullName ?? "-")</small>
+                        }
                         <div class="progress mt-3" style="height: 18px;" role="progressbar" aria-label="Project progress"
                              aria-valuenow="@item.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar bg-success" style="width: @(item.ProgressPercent)%">@item.ProgressPercent%</div>
                         </div>
-                        @if (isFaculty)
-                        {
-                            <small class="text-muted d-block">Student: @(item.Owner?.FullName ?? "-")</small>
-                        }
                     </div>
                     <div class="card-footer bg-white">
                         <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
                         <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@item.Id" class="btn btn-sm btn-outline-success">Documents</a>
-                        <a asp-controller="CapstoneProjects" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if (!isAdmin)
+                        {
+                            <a asp-controller="CapstoneProjects" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        }
                         @if (isStudent)
                         {
                             <a asp-controller="CapstoneProjects" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>

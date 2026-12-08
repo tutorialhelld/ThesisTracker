@@ -26,7 +26,16 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Users" asp-action="Index">Users</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="CapstoneProjects" asp-action="Index">All Projects</a>
+                            </li>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="CapstoneProjects" asp-action="Index">@(User.IsInRole("Faculty") ? "Student Projects" : "My Projects")</a>
@@ -43,7 +52,7 @@
                             <li class="nav-item">
                                 <span class="navbar-text me-3">
                                     Hello, <strong>@User.Identity.Name</strong>
-                                    <span class="badge ms-1">@(User.IsInRole("Faculty") ? "Faculty Instructor" : "Student")</span>
+                                    <span class="badge ms-1">@(User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Faculty") ? "Faculty Instructor" : "Student")</span>
                                 </span>
                             </li>
                             <li class="nav-item">

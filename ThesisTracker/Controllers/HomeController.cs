@@ -17,16 +17,32 @@ namespace ThesisTracker.Controllers
         {
             _context = context;
         }
+
         public async Task<IActionResult> Index()
         {
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
 
-            var projects = _context.CapstoneProjects.Include(p => p.Owner).Include(p => p.Tasks).AsQueryable();
+            var projects = _context.CapstoneProjects
+                .Include(p => p.Owner)
+                .Include(p => p.Tasks)
+                .AsQueryable();
 
-            if (!User.IsInRole("Faculty"))
+            if (User.IsInRole("Student"))
                 projects = projects.Where(p => p.OwnerId == userId);
 
-            return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
+            var ordered = projects.OrderByDescending(p => p.DateCreated);
+
+            if (User.IsInRole("Administrator"))
+            {
+                ViewData["StudentCount"] = await _context.Users.CountAsync(u => u.Role == "Student");
+                ViewData["FacultyCount"] = await _context.Users.CountAsync(u => u.Role == "Faculty");
+                ViewData["ProjectCount"] = await _context.CapstoneProjects.CountAsync();
+                ViewData["DocumentCount"] = await _context.CapstoneDocuments.CountAsync();
+
+                return View(await ordered.Take(6).ToListAsync());
+            }
+
+            return View(await ordered.ToListAsync());
         }
 
         [AllowAnonymous]

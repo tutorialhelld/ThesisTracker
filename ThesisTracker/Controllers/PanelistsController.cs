@@ -7,7 +7,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-
     [Authorize]
     public class PanelistsController : Controller
     {
@@ -27,7 +26,7 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
-            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
+            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
 
             return project;
         }
@@ -42,6 +41,7 @@ namespace ThesisTracker.Controllers
             var project = await FindProjectAsync(panelist.CapstoneProjectId);
             return project == null ? null : panelist;
         }
+
         public async Task<IActionResult> Index(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -58,7 +58,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> Create(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -69,7 +69,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> Create(
             [Bind("CapstoneProjectId,FullName,Role,Email")] Panelist panelist)
         {
@@ -90,7 +90,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             var panelist = await FindPanelistAsync(id);
@@ -101,7 +101,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,FullName,Role,Email")] Panelist input)
@@ -131,7 +131,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             var panelist = await FindPanelistAsync(id);
@@ -142,7 +142,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Faculty")]
+        [Authorize(Roles = "Faculty,Administrator")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var panelist = await FindPanelistAsync(id);

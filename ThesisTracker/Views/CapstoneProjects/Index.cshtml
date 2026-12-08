@@ -1,12 +1,14 @@
 ﻿@model IEnumerable<ThesisTracker.Models.CapstoneProject>
 @{
-    var isFaculty = User.IsInRole("Faculty");
-    ViewData["Title"] = isFaculty ? "Student Capstone Projects" : "My Capstone Projects";
+    var isStudent = User.IsInRole("Student");
+    var isAdmin = User.IsInRole("Administrator");
+    var isStaff = !isStudent;
+    ViewData["Title"] = isAdmin ? "All Capstone Projects" : isStaff ? "Student Capstone Projects" : "My Capstone Projects";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">@ViewData["Title"]</h1>
-    @if (!isFaculty)
+    @if (isStudent)
     {
         <a asp-action="Create" class="btn btn-success">+ New Project</a>
     }
@@ -38,7 +40,7 @@ else
         <thead>
             <tr>
                 <th>@Html.DisplayNameFor(m => m.Title)</th>
-                @if (isFaculty)
+                @if (isStaff)
                 {
                     <th>Student</th>
                 }
@@ -54,7 +56,7 @@ else
             {
                 <tr>
                     <td>@item.Title</td>
-                    @if (isFaculty)
+                    @if (isStaff)
                     {
                         <td>@(item.Owner?.FullName ?? "-")</td>
                     }
@@ -68,8 +70,11 @@ else
                     <td>@item.DateCreated.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        @if (!isFaculty)
+                        @if (!isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        }
+                        @if (isStudent)
                         {
                             <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
                         }

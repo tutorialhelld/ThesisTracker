@@ -29,7 +29,7 @@ namespace ThesisTracker.Controllers
                 .Include(p => p.Tasks)
                 .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return null;
-            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
+            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
 
             return project;
         }
@@ -42,6 +42,7 @@ namespace ThesisTracker.Controllers
                 .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId);
         }
 
+        // READ (list + search)
         public async Task<IActionResult> Index(string? search)
         {
             var projects = _context.CapstoneProjects
@@ -49,7 +50,7 @@ namespace ThesisTracker.Controllers
                 .Include(p => p.Tasks)
                 .AsQueryable();
 
-            if (!User.IsInRole("Faculty"))
+            if (!User.IsInRole("Faculty") && !User.IsInRole("Administrator"))
                 projects = projects.Where(p => p.OwnerId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -68,7 +69,6 @@ namespace ThesisTracker.Controllers
             return View(project);
         }
 
-        // CREATE
         [HttpGet]
         [Authorize(Roles = "Student")]
         public IActionResult Create()
@@ -95,8 +95,8 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // UPDATE
         [HttpGet]
+        [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Edit(int? id)
         {
             var project = await FindProjectAsync(id);
@@ -107,6 +107,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject input)

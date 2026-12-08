@@ -7,6 +7,7 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
+
     [Authorize]
     public class ProjectTasksController : Controller
     {
@@ -26,7 +27,7 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
-            if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
+            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
 
             return project;
         }

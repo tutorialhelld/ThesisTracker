@@ -1,0 +1,52 @@
+﻿@model ThesisTracker.Models.DefenseSchedule
+
+@{
+    ViewData["Title"] = "Edit Defense Schedule";
+}
+
+<h1 class="h3 mt-4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="DefenseType" class="form-label"></label>
+                <select asp-for="DefenseType" class="form-select"
+                        asp-items="@(new SelectList(ThesisTracker.Models.DefenseSchedule.Types))">
+                    <option value="">Select defense type</option>
+                </select>
+                <span asp-validation-for="DefenseType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ScheduledAt" class="form-label"></label>
+                <input asp-for="ScheduledAt" class="form-control" />
+                <span asp-validation-for="ScheduledAt" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Venue" class="form-label"></label>
+                <input asp-for="Venue" class="form-control" placeholder="e.g. Room 301" />
+                <span asp-validation-for="Venue" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Save Changes</button>
+            <a asp-action="Index" asp-route-projectId="@Model.CapstoneProjectId" class="btn btn-link">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

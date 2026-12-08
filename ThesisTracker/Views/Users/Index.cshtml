@@ -1,0 +1,82 @@
+﻿@model IEnumerable<ThesisTracker.Models.UserAccount>
+@{
+    ViewData["Title"] = "User Accounts";
+    var currentId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var currentRole = ViewData["CurrentRole"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h1 class="h3 mb-0">User Accounts</h1>
+    <a asp-action="Create" class="btn btn-success">+ New Account</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="search" value="@ViewData["CurrentSearch"]" class="form-control"
+               placeholder="Search by name or email" />
+    </div>
+    <div class="col-md-3">
+        <select name="role" class="form-select">
+            <option value="">All roles</option>
+            <option value="Student" selected="@(currentRole == "Student")">Student</option>
+            <option value="Faculty" selected="@(currentRole == "Faculty")">Faculty Instructor</option>
+            <option value="Administrator" selected="@(currentRole == "Administrator")">Administrator</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No accounts found.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.FullName
+                        @if (item.Id.ToString() == currentId)
+                        {
+                            <span class="badge bg-secondary ms-1">You</span>
+                        }
+                    </td>
+                    <td>@item.Email</td>
+                    <td>@(item.Role == "Faculty" ? "Faculty Instructor" : item.Role)</td>
+                    <td>@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if (item.Id.ToString() != currentId)
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
