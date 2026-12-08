@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ThesisTracker.Models
 {
@@ -34,5 +35,10 @@ namespace ThesisTracker.Models
         [Display(Name = "Date Created")]
         public DateTime DateCreated { get; set; }
 
+        public List<ProjectTask> Tasks { get; set; } = new();
+
+        [NotMapped]
+        public int ProgressPercent =>
+            Tasks.Count == 0 ? 0 : (int)Math.Round(Tasks.Count(t => t.IsCompleted) * 100.0 / Tasks.Count);
     }
 }

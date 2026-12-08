@@ -52,6 +52,10 @@ else
                             @(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)
                         </p>
                         <small class="text-muted d-block">Adviser: @(string.IsNullOrWhiteSpace(item.AdviserName) ? "-" : item.AdviserName)</small>
+                        <div class="progress mt-3" style="height: 18px;" role="progressbar" aria-label="Project progress"
+                             aria-valuenow="@item.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-success" style="width: @(item.ProgressPercent)%">@item.ProgressPercent%</div>
+                        </div>
                         @if (isFaculty)
                         {
                             <small class="text-muted d-block">Student: @(item.Owner?.FullName ?? "-")</small>

@@ -114,6 +114,69 @@ namespace ThesisTracker.Migrations
                     b.ToTable("CapstoneProjects");
                 });
 
+            modelBuilder.Entity("ThesisTracker.Models.Deadline", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapstoneProjectId");
+
+                    b.ToTable("Deadlines");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.ProjectTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapstoneProjectId");
+
+                    b.ToTable("ProjectTasks");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.UserAccount", b =>
                 {
                     b.Property<int>("Id")
@@ -171,6 +234,33 @@ namespace ThesisTracker.Migrations
                         .IsRequired();
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.Deadline", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany()
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.ProjectTask", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany("Tasks")
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.CapstoneProject", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

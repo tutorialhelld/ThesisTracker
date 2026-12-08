@@ -26,6 +26,7 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects
                 .Include(p => p.Owner)
+                .Include(p => p.Tasks)
                 .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return null;
             if (!User.IsInRole("Faculty") && project.OwnerId != CurrentUserId) return null;
@@ -45,6 +46,7 @@ namespace ThesisTracker.Controllers
         {
             var projects = _context.CapstoneProjects
                 .Include(p => p.Owner)
+                .Include(p => p.Tasks)
                 .AsQueryable();
 
             if (!User.IsInRole("Faculty"))
@@ -57,6 +59,7 @@ namespace ThesisTracker.Controllers
             return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
         }
 
+        // READ (one project)
         public async Task<IActionResult> Details(int? id)
         {
             var project = await FindProjectAsync(id);
@@ -65,6 +68,7 @@ namespace ThesisTracker.Controllers
             return View(project);
         }
 
+        // CREATE
         [HttpGet]
         [Authorize(Roles = "Student")]
         public IActionResult Create()
@@ -91,6 +95,7 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // UPDATE
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {

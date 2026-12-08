@@ -1,0 +1,95 @@
+﻿@model List<ThesisTracker.Models.ProjectTask>
+
+@{
+    var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
+    var isStudent = User.IsInRole("Student");
+    ViewData["Title"] = "Milestones and Progress";
+
+    int total = Model.Count;
+    int done = Model.Count(t => t.IsCompleted);
+    int percent = total == 0 ? 0 : (int)Math.Round(done * 100.0 / total);
+}
+
+<h1 class="h3 mt-4">@ViewData["Title"]</h1>
+<p class="text-muted">@project.Title</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Overall Progress</h5>
+        <div class="progress mb-2" role="progressbar" aria-label="Project progress"
+             aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100" style="height: 28px;">
+            <div class="progress-bar bg-success" style="width: @(percent)%">@percent%</div>
+        </div>
+        <small class="text-muted">@done of @total task(s) completed</small>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @if (isStudent)
+    {
+        <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Add Task</a>
+
+        <form asp-action="AddSuggested" method="post" class="d-inline">
+            <input type="hidden" name="projectId" value="@project.Id" />
+            <button type="submit" class="btn btn-outline-success">Add Suggested Tasks</button>
+        </form>
+    }
+
+    <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@project.Id"
+       class="btn btn-outline-secondary">Back to Project</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        @(isStudent
+            ? "No tasks yet. Add your major capstone tasks, then tick each one when it is finished."
+            : "The student has not added any tasks yet.")
+    </p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var task in Model)
+        {
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
+                @if (isStudent)
+                {
+                    <form asp-action="Toggle" asp-route-id="@task.Id" method="post" class="d-flex align-items-center">
+                        <input type="checkbox" class="form-check-input mt-0" checked="@task.IsCompleted"
+                               onchange="this.form.submit()" aria-label="Mark @task.Title as completed" />
+                    </form>
+                }
+                else
+                {
+                    <input type="checkbox" class="form-check-input mt-0" checked="@task.IsCompleted" disabled />
+                }
+
+                <div class="flex-grow-1">
+                    <div class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")">@task.Title</div>
+                    @if (!string.IsNullOrWhiteSpace(task.Description))
+                    {
+                        <small class="text-muted">@task.Description</small>
+                    }
+                    @if (task.IsCompleted && task.CompletedAt != null)
+                    {
+                        <div><small class="text-success">Completed @task.CompletedAt.Value.ToString("MMM dd, yyyy")</small></div>
+                    }
+                </div>
+
+                @if (isStudent)
+                {
+                    <div class="text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}

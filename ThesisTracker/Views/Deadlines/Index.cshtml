@@ -1,0 +1,63 @@
+﻿@model IEnumerable<ThesisTracker.Models.Deadline>
+
+@{
+    var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
+    var isStudent = User.IsInRole("Student");
+    ViewData["Title"] = "Deadlines";
+}
+
+<h1 class="h3 mt-4">@ViewData["Title"]</h1>
+<p class="text-muted">@project.Title</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p>
+    @if (isStudent)
+    {
+        <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Add Deadline</a>
+    }
+    <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@project.Id"
+       class="btn btn-outline-secondary">Back to Project</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No deadlines yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Deadline For</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td>@d.Title</td>
+                        <td>@d.DueDate.ToString("MMM dd, yyyy")</td>
+                        <td><span class="badge @d.StatusClass">@d.StatusText</span></td>
+                        <td>@d.Notes</td>
+                        <td class="text-end text-nowrap">
+                            @if (isStudent)
+                            {
+                                <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -44,6 +44,7 @@ else
                 }
                 <th>@Html.DisplayNameFor(m => m.Course)</th>
                 <th>@Html.DisplayNameFor(m => m.AdviserName)</th>
+                <th>Progress</th>
                 <th>@Html.DisplayNameFor(m => m.DateCreated)</th>
                 <th></th>
             </tr>
@@ -59,6 +60,11 @@ else
                     }
                     <td>@item.Course</td>
                     <td>@item.AdviserName</td>
+                    <td style="min-width: 120px;">
+                        <div class="progress" style="height: 16px;">
+                            <div class="progress-bar bg-success" style="width: @(item.ProgressPercent)%">@item.ProgressPercent%</div>
+                        </div>
+                    </td>
                     <td>@item.DateCreated.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>

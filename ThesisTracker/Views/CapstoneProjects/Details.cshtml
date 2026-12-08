@@ -28,6 +28,20 @@
     <dd class="col-sm-9">@Model.DateCreated.ToString("yyyy-MM-dd")</dd>
 </dl>
 
+<div class="mb-4" style="max-width: 600px;">
+    <div class="d-flex justify-content-between">
+        <strong>Progress</strong>
+        <span>@Model.ProgressPercent%</span>
+    </div>
+    <div class="progress" style="height: 22px;" role="progressbar" aria-label="Project progress"
+         aria-valuenow="@Model.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-success" style="width: @(Model.ProgressPercent)%"></div>
+    </div>
+    <small class="text-muted">@(Model.Tasks.Count(t => t.IsCompleted)) of @(Model.Tasks.Count) task(s) completed</small>
+</div>
+
+<a asp-controller="ProjectTasks" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Milestones</a>
+<a asp-controller="Deadlines" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Deadlines</a>
 <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Documents</a>
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
 @if (User.IsInRole("Student"))
