@@ -7,8 +7,7 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    // Students: add, edit and delete deadlines of their OWN projects.
-    // Faculty instructors: view the deadlines of every project (read only).
+
     [Authorize]
     public class DeadlinesController : Controller
     {
@@ -22,7 +21,6 @@ namespace ThesisTracker.Controllers
         private int CurrentUserId =>
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
-        // Project the user may LOOK at: students their own, faculty all
         private async Task<CapstoneProject?> FindProjectAsync(int? projectId)
         {
             if (projectId == null) return null;
@@ -34,28 +32,17 @@ namespace ThesisTracker.Controllers
             return project;
         }
 
-        // Project the user may CHANGE: only the student who owns it
-        private async Task<CapstoneProject?> FindOwnProjectAsync(int? projectId)
-        {
-            if (projectId == null) return null;
-
-            return await _context.CapstoneProjects
-                .FirstOrDefaultAsync(p => p.Id == projectId && p.OwnerId == CurrentUserId);
-        }
-
-        // Deadline of one of the student's OWN projects
-        private async Task<Deadline?> FindOwnDeadlineAsync(int? id)
+        private async Task<Deadline?> FindDeadlineAsync(int? id)
         {
             if (id == null) return null;
 
             var deadline = await _context.Deadlines.FindAsync(id);
             if (deadline == null) return null;
 
-            var project = await FindOwnProjectAsync(deadline.CapstoneProjectId);
+            var project = await FindProjectAsync(deadline.CapstoneProjectId);
             return project == null ? null : deadline;
         }
 
-        // READ (list) - students and faculty
         public async Task<IActionResult> Index(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -71,12 +58,11 @@ namespace ThesisTracker.Controllers
             return View(deadlines);
         }
 
-        // CREATE
         [HttpGet]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> Create(int? projectId)
         {
-            var project = await FindOwnProjectAsync(projectId);
+            var project = await FindProjectAsync(projectId);
             if (project == null) return NotFound();
 
             return View(new Deadline
@@ -88,11 +74,11 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> Create(
             [Bind("CapstoneProjectId,Title,DueDate,Notes")] Deadline deadline)
         {
-            var project = await FindOwnProjectAsync(deadline.CapstoneProjectId);
+            var project = await FindProjectAsync(deadline.CapstoneProjectId);
             if (project == null) return NotFound();
 
             if (deadline.DueDate.Year < 2000)
@@ -108,12 +94,11 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index), new { projectId = project.Id });
         }
 
-        // UPDATE
         [HttpGet]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> Edit(int? id)
         {
-            var deadline = await FindOwnDeadlineAsync(id);
+            var deadline = await FindDeadlineAsync(id);
             if (deadline == null) return NotFound();
 
             return View(deadline);
@@ -121,14 +106,14 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,Title,DueDate,Notes")] Deadline input)
         {
             if (id != input.Id) return NotFound();
 
-            var deadline = await FindOwnDeadlineAsync(id);
+            var deadline = await FindDeadlineAsync(id);
             if (deadline == null) return NotFound();
 
             if (input.DueDate.Year < 2000)
@@ -150,12 +135,11 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index), new { projectId = deadline.CapstoneProjectId });
         }
 
-        // DELETE (confirmation page, then the real delete)
         [HttpGet]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> Delete(int? id)
         {
-            var deadline = await FindOwnDeadlineAsync(id);
+            var deadline = await FindDeadlineAsync(id);
             if (deadline == null) return NotFound();
 
             return View(deadline);
@@ -163,10 +147,10 @@ namespace ThesisTracker.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Faculty")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var deadline = await FindOwnDeadlineAsync(id);
+            var deadline = await FindDeadlineAsync(id);
             if (deadline == null) return NotFound();
 
             var projectId = deadline.CapstoneProjectId;

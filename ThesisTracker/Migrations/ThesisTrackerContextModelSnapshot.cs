@@ -144,6 +144,38 @@ namespace ThesisTracker.Migrations
                     b.ToTable("Deadlines");
                 });
 
+            modelBuilder.Entity("ThesisTracker.Models.Panelist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapstoneProjectId");
+
+                    b.ToTable("Panelists");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.ProjectTask", b =>
                 {
                     b.Property<int>("Id")
@@ -237,6 +269,17 @@ namespace ThesisTracker.Migrations
                 });
 
             modelBuilder.Entity("ThesisTracker.Models.Deadline", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany()
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.Panelist", b =>
                 {
                     b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
                         .WithMany()

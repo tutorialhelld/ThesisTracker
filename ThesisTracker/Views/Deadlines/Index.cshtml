@@ -2,7 +2,7 @@
 
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
-    var isStudent = User.IsInRole("Student");
+    var isFaculty = User.IsInRole("Faculty");
     ViewData["Title"] = "Deadlines";
 }
 
@@ -15,7 +15,7 @@
 }
 
 <p>
-    @if (isStudent)
+    @if (isFaculty)
     {
         <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Add Deadline</a>
     }
@@ -25,7 +25,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">No deadlines yet.</p>
+    <p class="text-muted">No deadlines yet.@(isFaculty ? "" : " Your adviser will add them here.")</p>
 }
 else
 {
@@ -49,7 +49,7 @@ else
                         <td><span class="badge @d.StatusClass">@d.StatusText</span></td>
                         <td>@d.Notes</td>
                         <td class="text-end text-nowrap">
-                            @if (isStudent)
+                            @if (isFaculty)
                             {
                                 <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                                 <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Delete</a>

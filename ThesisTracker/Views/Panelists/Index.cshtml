@@ -1,0 +1,72 @@
+﻿@model IEnumerable<ThesisTracker.Models.Panelist>
+
+@{
+    var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
+    var isFaculty = User.IsInRole("Faculty");
+    ViewData["Title"] = "Assigned Panelists";
+}
+
+<h1 class="h3 mt-4">@ViewData["Title"]</h1>
+<p class="text-muted">@project.Title</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p>
+    @if (isFaculty)
+    {
+        <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Add Panelist</a>
+    }
+    <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@project.Id"
+       class="btn btn-outline-secondary">Back to Project</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Email</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @* The adviser of the project is always listed first, automatically *@
+            @if (!string.IsNullOrWhiteSpace(project.AdviserName))
+            {
+                <tr>
+                    <td>@project.AdviserName</td>
+                    <td><span class="badge bg-success">Adviser</span></td>
+                    <td>-</td>
+                    <td></td>
+                </tr>
+            }
+
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.FullName</td>
+                    <td>@p.Role</td>
+                    <td>@(string.IsNullOrWhiteSpace(p.Email) ? "-" : p.Email)</td>
+                    <td class="text-end text-nowrap">
+                        @if (isFaculty)
+                        {
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        @(isFaculty ? "No panelists added yet." : "Your adviser has not added panelists yet.")
+    </p>
+}

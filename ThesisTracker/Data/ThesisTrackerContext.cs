@@ -14,6 +14,7 @@ namespace ThesisTracker.Data
         public DbSet<CapstoneDocument> CapstoneDocuments { get; set; }
         public DbSet<Deadline> Deadlines { get; set; }
         public DbSet<ProjectTask> ProjectTasks { get; set; }
+        public DbSet<Panelist> Panelists { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,6 +40,12 @@ namespace ThesisTracker.Data
                 .HasOne(d => d.CapstoneProject)
                 .WithMany()
                 .HasForeignKey(d => d.CapstoneProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Panelist>()
+                .HasOne(p => p.CapstoneProject)
+                .WithMany()
+                .HasForeignKey(p => p.CapstoneProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<ProjectTask>()
