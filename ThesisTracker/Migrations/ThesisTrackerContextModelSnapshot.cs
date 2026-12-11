@@ -78,6 +78,9 @@ namespace ThesisTracker.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AdviserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("AdviserName")
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
@@ -108,6 +111,8 @@ namespace ThesisTracker.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdviserId");
 
                     b.HasIndex("OwnerId");
 
@@ -294,11 +299,18 @@ namespace ThesisTracker.Migrations
 
             modelBuilder.Entity("ThesisTracker.Models.CapstoneProject", b =>
                 {
+                    b.HasOne("ThesisTracker.Models.UserAccount", "Adviser")
+                        .WithMany()
+                        .HasForeignKey("AdviserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ThesisTracker.Models.UserAccount", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Adviser");
 
                     b.Navigation("Owner");
                 });

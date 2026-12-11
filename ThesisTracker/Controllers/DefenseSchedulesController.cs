@@ -7,8 +7,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    // Administrator: set, edit and delete defense schedules.
-    // Students: view the schedules of their OWN projects. Faculty: view all (read only).
     [Authorize]
     public class DefenseSchedulesController : Controller
     {
@@ -22,19 +20,20 @@ namespace ThesisTracker.Controllers
         private int CurrentUserId =>
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
-        // Project the user may access: students their own, faculty and administrator all
         private async Task<CapstoneProject?> FindProjectAsync(int? projectId)
         {
             if (projectId == null) return null;
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
-            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
+            var allowed = User.IsInRole("Administrator")
+                || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
+                || project.OwnerId == CurrentUserId;
+            if (!allowed) return null;
 
             return project;
         }
 
-        // Schedule whose project the user may access
         private async Task<DefenseSchedule?> FindScheduleAsync(int? id)
         {
             if (id == null) return null;
@@ -46,7 +45,6 @@ namespace ThesisTracker.Controllers
             return project == null ? null : schedule;
         }
 
-        // READ (list) - everyone with access to the project
         public async Task<IActionResult> Index(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -62,7 +60,6 @@ namespace ThesisTracker.Controllers
             return View(schedules);
         }
 
-        // CREATE - administrator only
         [HttpGet]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create(int? projectId)
@@ -102,7 +99,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index), new { projectId = project.Id });
         }
 
-        // UPDATE - administrator only
         [HttpGet]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
@@ -148,7 +144,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index), new { projectId = schedule.CapstoneProjectId });
         }
 
-        // DELETE (confirmation page, then the real delete) - administrator only
         [HttpGet]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)

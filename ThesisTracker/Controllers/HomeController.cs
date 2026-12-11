@@ -29,6 +29,8 @@ namespace ThesisTracker.Controllers
 
             if (User.IsInRole("Student"))
                 projects = projects.Where(p => p.OwnerId == userId);
+            else if (User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.AdviserId == userId);
 
             var ordered = projects.OrderByDescending(p => p.DateCreated);
 

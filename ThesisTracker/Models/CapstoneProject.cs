@@ -28,6 +28,10 @@ namespace ThesisTracker.Models
         [Display(Name = "Group Members")]
         public string? GroupMembers { get; set; }
 
+        [Display(Name = "Adviser")]
+        public int? AdviserId { get; set; }
+        public UserAccount? Adviser { get; set; }
+
         [StringLength(80)]
         [Display(Name = "Adviser")]
         public string? AdviserName { get; set; }

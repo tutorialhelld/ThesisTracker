@@ -10,7 +10,7 @@
     <div>
         <h1 class="h3 mb-0">Dashboard</h1>
         <small class="text-muted">
-            @(isAdmin ? "Recent capstone projects" : isFaculty ? "Student capstone projects" : "Your capstone projects")
+            @(isAdmin ? "Recent capstone projects" : isFaculty ? "Projects you advise" : "Your capstone projects")
             (@Model.Count())
         </small>
     </div>
@@ -75,7 +75,7 @@
         }
         else
         {
-            <p class="mb-0">No student projects yet.</p>
+            <p class="mb-0">@(isFaculty ? "No student has chosen you as their adviser yet." : "No student projects yet.")</p>
         }
     </div>
 }

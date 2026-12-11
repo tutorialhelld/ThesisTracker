@@ -7,7 +7,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-
     [Authorize]
     public class CapstoneDocumentsController : Controller
     {
@@ -31,7 +30,10 @@ namespace ThesisTracker.Controllers
             var project = await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
-            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
+            var allowed = User.IsInRole("Administrator")
+                || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
+                || project.OwnerId == CurrentUserId;
+            if (!allowed) return null;
 
             return project;
         }
@@ -43,7 +45,6 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == projectId && p.OwnerId == CurrentUserId);
         }
-
         private static IQueryable<CapstoneDocument> WithoutFileBytes(IQueryable<CapstoneDocument> query) =>
             query.Select(d => new CapstoneDocument
             {
@@ -107,7 +108,6 @@ namespace ThesisTracker.Controllers
 
             return View(doc);
         }
-
         public async Task<IActionResult> Download(int? id)
         {
             var info = await FindDocumentInfoAsync(id, ownOnly: false);

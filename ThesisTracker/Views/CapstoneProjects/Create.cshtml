@@ -28,9 +28,11 @@
         <span asp-validation-for="GroupMembers" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="AdviserName" class="form-label"></label>
-        <input asp-for="AdviserName" class="form-control" />
-        <span asp-validation-for="AdviserName" class="text-danger"></span>
+        <label asp-for="AdviserId" class="form-label"></label>
+        <select asp-for="AdviserId" class="form-select" asp-items="@((SelectList)ViewData["Advisers"]!)">
+            <option value="">Select your adviser</option>
+        </select>
+        <span asp-validation-for="AdviserId" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-success">Save</button>
     <a asp-action="Index" class="btn btn-link">Cancel</a>

@@ -1,7 +1,8 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using ThesisTracker.Data;
 using ThesisTracker.Models;
 
@@ -29,7 +30,10 @@ namespace ThesisTracker.Controllers
                 .Include(p => p.Tasks)
                 .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return null;
-            if (!(User.IsInRole("Faculty") || User.IsInRole("Administrator")) && project.OwnerId != CurrentUserId) return null;
+            var allowed = User.IsInRole("Administrator")
+                || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
+                || project.OwnerId == CurrentUserId;
+            if (!allowed) return null;
 
             return project;
         }
@@ -41,8 +45,32 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId);
         }
+        private async Task LoadAdvisersAsync(int? selectedId = null)
+        {
+            var advisers = await _context.Users
+                .Where(u => u.Role == "Faculty")
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
 
-        // READ (list + search)
+            ViewData["Advisers"] = new SelectList(advisers, "Id", "FullName", selectedId);
+        }
+        private async Task<UserAccount?> FindAdviserAsync(int? adviserId)
+        {
+            if (adviserId == null)
+            {
+                ModelState.AddModelError(nameof(CapstoneProject.AdviserId), "Please select your adviser.");
+                return null;
+            }
+
+            var adviser = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == adviserId && u.Role == "Faculty");
+
+            if (adviser == null)
+                ModelState.AddModelError(nameof(CapstoneProject.AdviserId), "Please select a valid adviser.");
+
+            return adviser;
+        }
+
         public async Task<IActionResult> Index(string? search)
         {
             var projects = _context.CapstoneProjects
@@ -50,8 +78,10 @@ namespace ThesisTracker.Controllers
                 .Include(p => p.Tasks)
                 .AsQueryable();
 
-            if (!User.IsInRole("Faculty") && !User.IsInRole("Administrator"))
+            if (User.IsInRole("Student"))
                 projects = projects.Where(p => p.OwnerId == CurrentUserId);
+            else if (User.IsInRole("Faculty"))
+                projects = projects.Where(p => p.AdviserId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(search))
                 projects = projects.Where(p => p.Title.Contains(search) || p.Course.Contains(search));
@@ -60,7 +90,6 @@ namespace ThesisTracker.Controllers
             return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());
         }
 
-        // READ (one project)
         public async Task<IActionResult> Details(int? id)
         {
             var project = await FindProjectAsync(id);
@@ -71,8 +100,9 @@ namespace ThesisTracker.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Student")]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            await LoadAdvisersAsync();
             return View(new CapstoneProject());
         }
 
@@ -80,11 +110,17 @@ namespace ThesisTracker.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Student")]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject project)
+            [Bind("Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject project)
         {
-            if (!ModelState.IsValid)
-                return View(project);
+            var adviser = await FindAdviserAsync(project.AdviserId);
 
+            if (!ModelState.IsValid)
+            {
+                await LoadAdvisersAsync(project.AdviserId);
+                return View(project);
+            }
+
+            project.AdviserName = adviser!.FullName;
             project.OwnerId = CurrentUserId;
             project.DateCreated = DateTime.Now;
 
@@ -102,6 +138,7 @@ namespace ThesisTracker.Controllers
             var project = await FindProjectAsync(id);
             if (project == null) return NotFound();
 
+            await LoadAdvisersAsync(project.AdviserId);
             return View(project);
         }
 
@@ -110,21 +147,35 @@ namespace ThesisTracker.Controllers
         [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Title,Description,Course,GroupMembers,AdviserName")] CapstoneProject input)
+            [Bind("Id,Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject input)
         {
             if (id != input.Id) return NotFound();
 
             var project = await FindProjectAsync(id);
             if (project == null) return NotFound();
 
+            UserAccount? newAdviser = null;
+            if (User.IsInRole("Student"))
+                newAdviser = await FindAdviserAsync(input.AdviserId);
+
             if (!ModelState.IsValid)
+            {
+                input.AdviserId = project.AdviserId;
+                input.AdviserName = project.AdviserName;
+                await LoadAdvisersAsync(User.IsInRole("Student") ? input.AdviserId : project.AdviserId);
                 return View(input);
+            }
 
             project.Title = input.Title;
             project.Description = input.Description;
             project.Course = input.Course;
             project.GroupMembers = input.GroupMembers;
-            project.AdviserName = input.AdviserName;
+
+            if (newAdviser != null)
+            {
+                project.AdviserId = newAdviser.Id;
+                project.AdviserName = newAdviser.FullName;
+            }
 
             await _context.SaveChangesAsync();
 

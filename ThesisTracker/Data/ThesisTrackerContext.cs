@@ -31,6 +31,12 @@ namespace ThesisTracker.Data
                 .HasForeignKey(p => p.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<CapstoneProject>()
+                .HasOne(p => p.Adviser)
+                .WithMany()
+                .HasForeignKey(p => p.AdviserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<CapstoneDocument>()
                 .HasOne(d => d.CapstoneProject)
                 .WithMany()

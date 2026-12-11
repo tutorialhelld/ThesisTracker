@@ -8,7 +8,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    // Administrator only: create, view, update and delete user accounts and assign roles.
     [Authorize(Roles = "Administrator")]
     public class UsersController : Controller
     {
@@ -25,7 +24,6 @@ namespace ThesisTracker.Controllers
         private int CurrentUserId =>
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
-        // READ (list + search + role filter)
         public async Task<IActionResult> Index(string? search, string? role)
         {
             var users = _context.Users.AsQueryable();
@@ -42,7 +40,6 @@ namespace ThesisTracker.Controllers
             return View(await users.OrderBy(u => u.Role).ThenBy(u => u.FullName).ToListAsync());
         }
 
-        // CREATE
         [HttpGet]
         public IActionResult Create()
         {
@@ -92,7 +89,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // UPDATE
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
@@ -122,9 +118,12 @@ namespace ThesisTracker.Controllers
             if (!AllowedRoles.Contains(model.Role))
                 ModelState.AddModelError(nameof(model.Role), "Please select a valid role.");
 
-            // The administrator cannot take their own admin rights away by accident
             if (user.Id == CurrentUserId && model.Role != user.Role)
                 ModelState.AddModelError(nameof(model.Role), "You cannot change your own role.");
+
+            if (user.Role == "Faculty" && model.Role != "Faculty"
+                && await _context.CapstoneProjects.AnyAsync(p => p.AdviserId == id))
+                ModelState.AddModelError(nameof(model.Role), "This instructor is the adviser of capstone projects, so the role cannot be changed.");
 
             var email = model.Email.Trim().ToLower();
 
@@ -155,7 +154,6 @@ namespace ThesisTracker.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // DELETE (confirmation page, then the real delete)
         [HttpGet]
         public async Task<IActionResult> Delete(int? id)
         {
@@ -170,7 +168,8 @@ namespace ThesisTracker.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["ProjectCount"] = await _context.CapstoneProjects.CountAsync(p => p.OwnerId == user.Id);
+            ViewData["ProjectCount"] = await _context.CapstoneProjects
+                .CountAsync(p => p.OwnerId == user.Id || p.AdviserId == user.Id);
             return View(user);
         }
 
@@ -187,10 +186,9 @@ namespace ThesisTracker.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // A student who still owns capstone projects cannot be deleted
-            if (await _context.CapstoneProjects.AnyAsync(p => p.OwnerId == id))
+            if (await _context.CapstoneProjects.AnyAsync(p => p.OwnerId == id || p.AdviserId == id))
             {
-                TempData["Error"] = "This account still owns capstone projects, so it cannot be deleted.";
+                TempData["Error"] = "This account is linked to capstone projects (as owner or adviser), so it cannot be deleted.";
                 return RedirectToAction(nameof(Index));
             }
 

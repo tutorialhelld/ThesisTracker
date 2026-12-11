@@ -3,7 +3,7 @@
     var isStudent = User.IsInRole("Student");
     var isAdmin = User.IsInRole("Administrator");
     var isStaff = !isStudent;
-    ViewData["Title"] = isAdmin ? "All Capstone Projects" : isStaff ? "Student Capstone Projects" : "My Capstone Projects";
+    ViewData["Title"] = isAdmin ? "All Capstone Projects" : isStaff ? "Projects I Advise" : "My Capstone Projects";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -32,7 +32,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">No capstone projects yet.</p>
+    <p class="text-muted">@(isStaff ? "No projects to show yet." : "No capstone projects yet.")</p>
 }
 else
 {
