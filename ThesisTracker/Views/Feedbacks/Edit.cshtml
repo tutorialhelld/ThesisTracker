@@ -1,0 +1,30 @@
+﻿@model ThesisTracker.Models.Feedback
+
+@{
+    ViewData["Title"] = "Edit Feedback";
+}
+
+<h1 class="h3 mt-4">Edit Feedback</h1>
+
+<div style="max-width: 700px;">
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Comment" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a asp-action="Index" asp-route-projectId="@Model.CapstoneProjectId"
+           asp-route-documentId="@Model.CapstoneDocumentId" class="btn btn-link">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

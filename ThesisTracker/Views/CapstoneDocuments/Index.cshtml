@@ -52,6 +52,7 @@ else
                         <td>@d.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                            <a asp-controller="Feedbacks" asp-action="Index" asp-route-projectId="@project.Id" asp-route-documentId="@d.Id" class="btn btn-sm btn-outline-success">Feedback</a>
                             @if (isStudent)
                             {
                                 <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Edit</a>

@@ -1,4 +1,6 @@
-﻿:root {
+﻿/* Login / Register page. Put this file in: wwwroot/css/login.css */
+
+:root {
     --cream: #faf5e9;
     --cream-light: #fdfaf3;
     --border: #e3d8bd;
@@ -26,30 +28,71 @@ body.auth-body {
     grid-template-columns: 1fr 1fr;
 }
 
+/* left side: picture + name */
 .auth-hero {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 48px;
+    padding: 56px;
     color: #fff;
     background-color: var(--green-dark);
-    background-image: linear-gradient(to top, rgba(20, 32, 25, .85), rgba(20, 32, 25, .2)), url("/images/add.jpg");
+    background-image: linear-gradient(to top, rgba(20, 32, 25, .92) 0%, rgba(20, 32, 25, .55) 38%, rgba(20, 32, 25, .1) 100%), url("/images/add.jpg");
     background-size: cover;
     background-position: 0% center;
     background-repeat: no-repeat;
 }
 
-    .auth-hero h1 {
-        margin: 0 0 8px;
-        font-size: 2rem;
+.auth-eyebrow {
+    margin: 0 0 10px;
+    font-size: .75rem;
+    font-weight: bold;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #cfe0d3;
+}
+
+.auth-hero h1 {
+    margin: 0 0 12px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 2.6rem;
+    line-height: 1.1;
+}
+
+.auth-hero p {
+    margin: 0;
+    max-width: 420px;
+    line-height: 1.55;
+    color: #eef2ea;
+}
+
+.auth-points {
+    margin: 24px 0 0;
+    padding: 18px 0 0;
+    list-style: none;
+    max-width: 420px;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    display: grid;
+    gap: 10px;
+    font-size: .92rem;
+    color: #eef2ea;
+}
+
+    .auth-points li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
 
-    .auth-hero p {
-        margin: 0;
-        max-width: 380px;
-        line-height: 1.5;
-    }
+        .auth-points li::before {
+            content: "";
+            flex: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9fc3a8;
+        }
 
+/* right side: form */
 .auth-panel {
     display: flex;
     align-items: center;
@@ -59,22 +102,30 @@ body.auth-body {
 
 .auth-card {
     width: 100%;
-    max-width: 400px;
-    padding: 36px;
+    max-width: 420px;
+    padding: 40px 36px;
     background: var(--cream-light);
     border: 1px solid var(--border);
+    border-top: 4px solid var(--green);
     border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(47, 74, 58, .08);
 }
 
     .auth-card h2 {
-        margin: 0 0 24px;
-        font-size: 1.5rem;
+        margin: 0 0 6px;
+        font-size: 1.7rem;
         color: var(--green-dark);
     }
 
+.auth-sub {
+    margin: 0 0 26px;
+    font-size: .92rem;
+    color: var(--muted);
+}
+
 .auth-form {
     display: grid;
-    gap: 16px;
+    gap: 18px;
 }
 
 .auth-field {
@@ -89,7 +140,8 @@ body.auth-body {
 
 .auth-input {
     width: 100%;
-    padding: 10px 12px;
+    height: 46px;
+    padding: 10px 14px;
     font: inherit;
     background: #fff;
     border: 1px solid var(--border);
@@ -99,6 +151,7 @@ body.auth-body {
     .auth-input:focus {
         outline: none;
         border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(47, 74, 58, .15);
     }
 
 .auth-field-error {
@@ -141,7 +194,9 @@ body.auth-body {
 }
 
 .auth-btn {
-    padding: 11px;
+    height: 48px;
+    padding: 0 11px;
+    font-size: 1rem;
     font: inherit;
     font-weight: bold;
     color: #fff;
@@ -156,7 +211,9 @@ body.auth-body {
     }
 
 .auth-switch {
-    margin: 20px 0 0;
+    margin: 24px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
     text-align: center;
     font-size: .9rem;
     color: var(--muted);
@@ -173,7 +230,15 @@ body.auth-body {
     }
 
     .auth-hero {
-        min-height: 200px;
+        min-height: 220px;
         padding: 32px;
+    }
+
+        .auth-hero h1 {
+            font-size: 2rem;
+        }
+
+    .auth-points {
+        display: none;
     }
 }

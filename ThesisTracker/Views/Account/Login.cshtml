@@ -9,20 +9,30 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ThesisTracker</title>
+    <title>@ViewData["Title"] - Thesis Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
 <body class="auth-body">
     <div class="auth-shell">
 
         <section class="auth-hero">
-            <h1>ThesisTracker</h1>
+            <p class="auth-eyebrow">Capstone Project Management System</p>
+            <h1>Thesis Tracker</h1>
             <p>Keep track of your capstone project, files and deadlines.</p>
+            <ul class="auth-points">
+                <li>Submit and manage your capstone documents</li>
+                <li>Follow milestones, deadlines and progress</li>
+                <li>Get feedback from your adviser</li>
+            </ul>
         </section>
 
         <section class="auth-panel">
             <div class="auth-card">
-                <h2>Log in</h2>
+                <h2>Welcome back</h2>
+                <p class="auth-sub">Log in to continue to your dashboard.</p>
 
                 @if (TempData["Success"] != null)
                 {

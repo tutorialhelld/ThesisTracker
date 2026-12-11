@@ -45,6 +45,7 @@
 <a asp-controller="Panelists" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Panelists</a>
 <a asp-controller="DefenseSchedules" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Defense Schedule</a>
 <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Documents</a>
+<a asp-controller="Feedbacks" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Feedback</a>
 @if (!User.IsInRole("Administrator"))
 {
     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>

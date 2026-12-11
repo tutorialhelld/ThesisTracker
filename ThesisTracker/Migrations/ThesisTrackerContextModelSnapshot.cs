@@ -184,6 +184,46 @@ namespace ThesisTracker.Migrations
                     b.ToTable("DefenseSchedules");
                 });
 
+            modelBuilder.Entity("ThesisTracker.Models.Feedback", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CapstoneDocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FacultyName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapstoneProjectId");
+
+                    b.ToTable("Feedbacks");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.Panelist", b =>
                 {
                     b.Property<int>("Id")
@@ -327,6 +367,17 @@ namespace ThesisTracker.Migrations
                 });
 
             modelBuilder.Entity("ThesisTracker.Models.DefenseSchedule", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany()
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.Feedback", b =>
                 {
                     b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
                         .WithMany()

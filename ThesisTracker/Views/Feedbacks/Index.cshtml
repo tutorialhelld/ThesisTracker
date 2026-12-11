@@ -1,0 +1,82 @@
+﻿@model IEnumerable<ThesisTracker.Models.Feedback>
+
+@{
+    var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
+    var documentId = (int?)ViewData["DocumentId"];
+    var documentTitle = ViewData["DocumentTitle"] as string;
+    var canWrite = (bool)ViewData["CanWrite"]!;
+    var me = (int)ViewData["CurrentUserId"]!;
+    ViewData["Title"] = documentId == null ? "Project Feedback" : "Document Feedback";
+}
+
+<h1 class="h3 mt-4">@ViewData["Title"]</h1>
+<p class="text-muted">
+    @project.Title
+    @if (documentTitle != null)
+    {
+        <span> &rsaquo; @documentTitle</span>
+    }
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (canWrite)
+{
+    <form asp-action="Create" method="post" class="mb-4" style="max-width: 700px;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="projectId" value="@project.Id" />
+        <input type="hidden" name="documentId" value="@documentId" />
+        <label for="comment" class="form-label fw-semibold">Write feedback</label>
+        <textarea id="comment" name="comment" class="form-control" rows="4" maxlength="1000" required
+                  placeholder="Write your feedback for the student here..."></textarea>
+        <button type="submit" class="btn btn-success mt-2">Post Feedback</button>
+    </form>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No feedback yet.</p>
+}
+else
+{
+    foreach (var f in Model)
+    {
+        <div class="card mb-3" style="max-width: 700px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>@f.FacultyName</strong>
+                    <small class="text-muted">
+                        @f.CreatedAt.ToString("MMM dd, yyyy h:mm tt")
+                        @if (f.UpdatedAt != null)
+                        {
+                            <span>(edited)</span>
+                        }
+                    </small>
+                </div>
+                <p class="mb-2 mt-2" style="white-space: pre-wrap;">@f.Comment</p>
+                @if (canWrite && f.FacultyId == me)
+                {
+                    <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@f.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                }
+            </div>
+        </div>
+    }
+}
+
+<p>
+    @if (documentId != null)
+    {
+        <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@project.Id"
+           class="btn btn-outline-secondary">Back to Documents</a>
+    }
+    <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@project.Id"
+       class="btn btn-outline-secondary">Back to Project</a>
+</p>
