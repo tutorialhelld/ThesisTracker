@@ -2,6 +2,7 @@
 
 namespace ThesisTracker.Models
 {
+    // A submitted capstone document. The file itself is stored in the database (FileContent).
     public class CapstoneDocument
     {
         public static readonly string[] DocumentTypes =
@@ -16,6 +17,8 @@ namespace ThesisTracker.Models
             "Revision",
             "Other"
         };
+
+        public static readonly string[] Statuses = { "Pending", "Under Review", "Approved" };
 
         public int Id { get; set; }
 
@@ -43,6 +46,9 @@ namespace ThesisTracker.Models
         public long FileSize { get; set; }
 
         public byte[] FileContent { get; set; } = Array.Empty<byte>();
+
+        [StringLength(20)]
+        public string Status { get; set; } = "Pending";
 
         [Display(Name = "Uploaded")]
         public DateTime UploadedAt { get; set; }

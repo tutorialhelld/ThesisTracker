@@ -45,6 +45,7 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId);
         }
+
         private async Task LoadAdvisersAsync(int? selectedId = null)
         {
             var advisers = await _context.Users
@@ -54,6 +55,7 @@ namespace ThesisTracker.Controllers
 
             ViewData["Advisers"] = new SelectList(advisers, "Id", "FullName", selectedId);
         }
+
         private async Task<UserAccount?> FindAdviserAsync(int? adviserId)
         {
             if (adviserId == null)
@@ -84,7 +86,14 @@ namespace ThesisTracker.Controllers
                 projects = projects.Where(p => p.AdviserId == CurrentUserId);
 
             if (!string.IsNullOrWhiteSpace(search))
-                projects = projects.Where(p => p.Title.Contains(search) || p.Course.Contains(search));
+            {
+                var s = search.Trim();
+                projects = projects.Where(p => p.Title.Contains(s)
+                    || p.Course.Contains(s)
+                    || (p.GroupMembers != null && p.GroupMembers.Contains(s))
+                    || (p.AdviserName != null && p.AdviserName.Contains(s))
+                    || (p.Owner != null && p.Owner.FullName.Contains(s)));
+            }
 
             ViewData["CurrentSearch"] = search;
             return View(await projects.OrderByDescending(p => p.DateCreated).ToListAsync());

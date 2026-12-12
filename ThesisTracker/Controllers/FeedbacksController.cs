@@ -67,6 +67,13 @@ namespace ThesisTracker.Controllers
             ViewData["Project"] = project;
             ViewData["DocumentId"] = documentId;
             ViewData["DocumentTitle"] = documentTitle;
+            if (documentId != null)
+            {
+                ViewData["DocumentStatus"] = await _context.CapstoneDocuments
+                    .Where(d => d.Id == documentId)
+                    .Select(d => d.Status)
+                    .FirstOrDefaultAsync();
+            }
             ViewData["CanWrite"] = IsAdviserOf(project);
             ViewData["CurrentUserId"] = CurrentUserId;
 
@@ -105,6 +112,31 @@ namespace ThesisTracker.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Feedback posted.";
+            return RedirectToAction(nameof(Index), new { projectId, documentId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Faculty")]
+        public async Task<IActionResult> SetStatus(int projectId, int documentId, string status)
+        {
+            var project = await FindProjectAsync(projectId);
+            if (project == null || !IsAdviserOf(project)) return NotFound();
+
+            if (!CapstoneDocument.Statuses.Contains(status)) return BadRequest();
+
+            var doc = await _context.CapstoneDocuments
+                .Where(d => d.Id == documentId && d.CapstoneProjectId == project.Id)
+                .Select(d => new CapstoneDocument { Id = d.Id, CapstoneProjectId = d.CapstoneProjectId })
+                .FirstOrDefaultAsync();
+            if (doc == null) return NotFound();
+
+            _context.Attach(doc);
+            doc.Status = status;
+            _context.Entry(doc).Property(d => d.Status).IsModified = true;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Document status set to " + status + ".";
             return RedirectToAction(nameof(Index), new { projectId, documentId });
         }
 

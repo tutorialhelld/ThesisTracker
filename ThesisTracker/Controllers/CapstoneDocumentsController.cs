@@ -45,6 +45,7 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == projectId && p.OwnerId == CurrentUserId);
         }
+
         private static IQueryable<CapstoneDocument> WithoutFileBytes(IQueryable<CapstoneDocument> query) =>
             query.Select(d => new CapstoneDocument
             {
@@ -55,6 +56,7 @@ namespace ThesisTracker.Controllers
                 FileName = d.FileName,
                 ContentType = d.ContentType,
                 FileSize = d.FileSize,
+                Status = d.Status,
                 UploadedAt = d.UploadedAt
             });
 
@@ -84,7 +86,6 @@ namespace ThesisTracker.Controllers
             if (file.Length > MaxFileSize)
                 ModelState.AddModelError("File", "The file must be 10 MB or smaller.");
         }
-
         public async Task<IActionResult> Index(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -100,7 +101,6 @@ namespace ThesisTracker.Controllers
 
             return View(documents);
         }
-
         public async Task<IActionResult> Details(int? id)
         {
             var doc = await FindDocumentInfoAsync(id, ownOnly: false);
@@ -118,6 +118,19 @@ namespace ThesisTracker.Controllers
 
             return File(file.FileContent, file.ContentType, file.FileName);
         }
+        private async Task<string?> GetClosedMessageAsync(int projectId)
+        {
+            var dueDates = await _context.Deadlines
+                .Where(d => d.CapstoneProjectId == projectId)
+                .Select(d => d.DueDate)
+                .ToListAsync();
+
+            if (dueDates.Count > 0 && dueDates.All(d => d.Date < DateTime.Today))
+                return "Submission is closed. The deadline was " + dueDates.Max().ToString("MMM dd, yyyy")
+                    + ". Please contact your adviser.";
+
+            return null;
+        }
 
         [HttpGet]
         [Authorize(Roles = "Student")]
@@ -125,6 +138,10 @@ namespace ThesisTracker.Controllers
         {
             var project = await FindOwnProjectAsync(projectId);
             if (project == null) return NotFound();
+
+            var closed = await GetClosedMessageAsync(project.Id);
+            if (closed != null)
+                ModelState.AddModelError(string.Empty, closed);
 
             return View(new DocumentFormViewModel { CapstoneProjectId = project.Id });
         }
@@ -136,6 +153,10 @@ namespace ThesisTracker.Controllers
         {
             var project = await FindOwnProjectAsync(model.CapstoneProjectId);
             if (project == null) return NotFound();
+
+            var closed = await GetClosedMessageAsync(project.Id);
+            if (closed != null)
+                ModelState.AddModelError(string.Empty, closed);
 
             if (!CapstoneDocument.DocumentTypes.Contains(model.DocumentType))
                 ModelState.AddModelError(nameof(model.DocumentType), "Please select a valid document type.");

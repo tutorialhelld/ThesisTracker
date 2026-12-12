@@ -3,6 +3,7 @@
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
     var isStudent = User.IsInRole("Student");
+    var canTick = isStudent || User.IsInRole("Faculty");   // student owner or the faculty adviser
     ViewData["Title"] = "Milestones and Progress";
 
     int total = Model.Count;
@@ -58,7 +59,7 @@ else
         @foreach (var task in Model)
         {
             <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
-                @if (isStudent)
+                @if (canTick)
                 {
                     <form asp-action="Toggle" asp-route-id="@task.Id" method="post" class="d-flex align-items-center">
                         <input type="checkbox" class="form-check-input mt-0" checked="@task.IsCompleted"

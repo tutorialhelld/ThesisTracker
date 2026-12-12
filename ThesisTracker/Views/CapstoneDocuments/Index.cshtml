@@ -37,6 +37,7 @@ else
                     <th>Type</th>
                     <th>File</th>
                     <th>Size</th>
+                    <th>Status</th>
                     <th>Submitted</th>
                     <th></th>
                 </tr>
@@ -49,6 +50,9 @@ else
                         <td>@d.DocumentType</td>
                         <td><a asp-action="Download" asp-route-id="@d.Id">@d.FileName</a></td>
                         <td>@((d.FileSize / 1024.0).ToString("0.#")) KB</td>
+                        <td>
+                            <span class="badge @(d.Status == "Approved" ? "bg-success" : d.Status == "Under Review" ? "bg-warning text-dark" : "bg-secondary")">@d.Status</span>
+                        </td>
                         <td>@d.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Details</a>

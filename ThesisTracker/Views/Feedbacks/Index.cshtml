@@ -27,6 +27,31 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
+@if (documentId != null)
+{
+    var status = ViewData["DocumentStatus"] as string ?? "Pending";
+    <div class="mb-4">
+        <strong>Status:</strong>
+        <span class="badge @(status == "Approved" ? "bg-success" : status == "Under Review" ? "bg-warning text-dark" : "bg-secondary")">@status</span>
+
+        @if (canWrite)
+        {
+            <form asp-action="SetStatus" method="post" class="d-inline-flex gap-2 ms-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="projectId" value="@project.Id" />
+                <input type="hidden" name="documentId" value="@documentId" />
+                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                    @foreach (var s in ThesisTracker.Models.CapstoneDocument.Statuses)
+                    {
+                        <option value="@s" selected="@(s == status)">@s</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-sm btn-success">Set status</button>
+            </form>
+        }
+    </div>
+}
+
 @if (canWrite)
 {
     <form asp-action="Create" method="post" class="mb-4" style="max-width: 700px;">

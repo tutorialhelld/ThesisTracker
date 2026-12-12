@@ -7,7 +7,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    
     [Authorize]
     public class ProjectTasksController : Controller
     {
@@ -42,7 +41,6 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == projectId && p.OwnerId == CurrentUserId);
         }
-
         private async Task<ProjectTask?> FindOwnTaskAsync(int? id)
         {
             if (id == null) return null;
@@ -69,12 +67,26 @@ namespace ThesisTracker.Controllers
             return View(tasks);
         }
 
+        private async Task<ProjectTask?> FindTaskToUpdateAsync(int id)
+        {
+            var task = await _context.ProjectTasks.FindAsync(id);
+            if (task == null) return null;
+
+            var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == task.CapstoneProjectId);
+            if (project == null) return null;
+
+            var allowed = (User.IsInRole("Student") && project.OwnerId == CurrentUserId)
+                || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId);
+
+            return allowed ? task : null;
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Student")]
+        [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Toggle(int id)
         {
-            var task = await FindOwnTaskAsync(id);
+            var task = await FindTaskToUpdateAsync(id);
             if (task == null) return NotFound();
 
             task.IsCompleted = !task.IsCompleted;

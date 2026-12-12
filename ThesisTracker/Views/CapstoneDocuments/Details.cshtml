@@ -19,6 +19,9 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FileSize)</dt>
     <dd class="col-sm-9">@((Model.FileSize / 1024.0).ToString("0.#")) KB</dd>
 
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.UploadedAt)</dt>
     <dd class="col-sm-9">@Model.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
 </dl>

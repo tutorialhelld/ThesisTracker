@@ -62,6 +62,10 @@ namespace ThesisTracker.Data
                 .HasForeignKey(d => d.CapstoneProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<CapstoneDocument>()
+                .Property(d => d.Status)
+                .HasDefaultValue("Pending");
+
             modelBuilder.Entity<Feedback>()
                 .HasOne(f => f.CapstoneProject)
                 .WithMany()

@@ -1,0 +1,37 @@
+﻿@model ThesisTracker.Models.CapstoneProject
+
+@{
+    ViewData["Title"] = "Assign Adviser";
+}
+
+<h1 class="h3 mt-4">Assign Adviser</h1>
+
+<dl class="row" style="max-width: 700px;">
+    <dt class="col-sm-3">Project</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">Student</dt>
+    <dd class="col-sm-9">@(Model.Owner?.FullName ?? "-")</dd>
+
+    <dt class="col-sm-3">Group Members</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.GroupMembers) ? "-" : Model.GroupMembers)</dd>
+
+    <dt class="col-sm-3">Current adviser</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.AdviserName) ? "None" : Model.AdviserName)</dd>
+</dl>
+
+<form asp-action="Assign" method="post" style="max-width: 400px;">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <div class="mb-3">
+        <label for="adviserId" class="form-label">Adviser</label>
+        <select id="adviserId" name="adviserId" class="form-select"
+                asp-items="@((SelectList)ViewData["Advisers"]!)">
+            <option value="">-- Select adviser --</option>
+        </select>
+        @Html.ValidationMessage("adviserId", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
