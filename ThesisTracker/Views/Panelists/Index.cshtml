@@ -34,13 +34,12 @@
             </tr>
         </thead>
         <tbody>
-            @* The adviser of the project is always listed first, automatically *@
             @if (!string.IsNullOrWhiteSpace(project.AdviserName))
             {
                 <tr>
                     <td>@project.AdviserName</td>
                     <td><span class="badge bg-success">Adviser</span></td>
-                    <td>-</td>
+                    <td>@(string.IsNullOrWhiteSpace(ViewData["AdviserEmail"] as string) ? "-" : ViewData["AdviserEmail"])</td>
                     <td></td>
                 </tr>
             }

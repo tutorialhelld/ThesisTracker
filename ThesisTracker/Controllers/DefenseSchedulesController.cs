@@ -26,6 +26,7 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
+
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
                 || project.OwnerId == CurrentUserId;
@@ -61,7 +62,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> Create(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -76,7 +77,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> Create(
             [Bind("CapstoneProjectId,DefenseType,ScheduledAt,Venue,Notes")] DefenseSchedule schedule)
         {
@@ -100,7 +101,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> Edit(int? id)
         {
             var schedule = await FindScheduleAsync(id);
@@ -111,7 +112,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,DefenseType,ScheduledAt,Venue,Notes")] DefenseSchedule input)
@@ -145,7 +146,7 @@ namespace ThesisTracker.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> Delete(int? id)
         {
             var schedule = await FindScheduleAsync(id);
@@ -156,7 +157,7 @@ namespace ThesisTracker.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Administrator,Faculty")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var schedule = await FindScheduleAsync(id);

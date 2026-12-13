@@ -7,8 +7,6 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
-    // Faculty instructors and the administrator: add, edit and delete the panelists of a project.
-    // Students: view the panelists of their OWN projects (read only).
     [Authorize]
     public class PanelistsController : Controller
     {
@@ -28,6 +26,7 @@ namespace ThesisTracker.Controllers
 
             var project = await _context.CapstoneProjects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project == null) return null;
+
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
                 || project.OwnerId == CurrentUserId;
@@ -53,6 +52,12 @@ namespace ThesisTracker.Controllers
             if (project == null) return NotFound();
 
             ViewData["Project"] = project;
+            ViewData["AdviserEmail"] = project.AdviserId == null
+                ? null
+                : await _context.Users
+                    .Where(u => u.Id == project.AdviserId)
+                    .Select(u => u.Email)
+                    .FirstOrDefaultAsync();
 
             var panelists = await _context.Panelists
                 .Where(p => p.CapstoneProjectId == project.Id)

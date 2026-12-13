@@ -2,7 +2,7 @@
 
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
-    var isAdmin = User.IsInRole("Administrator");
+    var isAdmin = User.IsInRole("Administrator") || User.IsInRole("Faculty");
     ViewData["Title"] = "Defense Schedule";
 }
 
