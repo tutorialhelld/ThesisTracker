@@ -11,6 +11,7 @@ namespace ThesisTracker.Models
 
         [Required]
         [EmailAddress]
+        [RegularExpression(@"^[A-Za-z0-9._%+-]+@gmail\.com$", ErrorMessage = "Email must be a valid @gmail.com address.")]
         [StringLength(100)]
         public string Email { get; set; } = string.Empty;
 
