@@ -32,6 +32,7 @@ namespace ThesisTracker.Data
             {
             }
         }
+
         public static async Task BackfillProjectMembersAsync(IServiceProvider services)
         {
             using var scope = services.CreateScope();

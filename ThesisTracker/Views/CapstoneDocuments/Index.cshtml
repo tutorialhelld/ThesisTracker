@@ -1,34 +1,73 @@
-﻿@model ThesisTracker.Models.CapstoneDocument
+﻿@model IEnumerable<ThesisTracker.Models.CapstoneDocument>
+@using System.Security.Claims
 
 @{
-    ViewData["Title"] = "Document Details";
+    var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
+    var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+    var isStudent = User.IsInRole("Student") && project.OwnerId == currentId; // only the project leader can submit/edit/delete
+    ViewData["Title"] = "Capstone Documents";
 }
 
-<h1 class="h3 mt-4 mb-3">@ViewData["Title"]</h1>
+<h1 class="h3 mt-4">@ViewData["Title"]</h1>
+<p class="text-muted">@project.Title</p>
 
-<dl class="row">
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Title)</dt>
-    <dd class="col-sm-9">@Model.Title</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DocumentType)</dt>
-    <dd class="col-sm-9">@Model.DocumentType</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FileName)</dt>
-    <dd class="col-sm-9">@Model.FileName</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FileSize)</dt>
-    <dd class="col-sm-9">@((Model.FileSize / 1024.0).ToString("0.#")) KB</dd>
-
-    <dt class="col-sm-3">Status</dt>
-    <dd class="col-sm-9">@Model.Status</dd>
-
-    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.UploadedAt)</dt>
-    <dd class="col-sm-9">@Model.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
-</dl>
-
-<a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-success">Download File</a>
-@if (User.IsInRole("Student") && (bool)(ViewData["IsOwner"] ?? false))
+@if (TempData["Success"] != null)
 {
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+    <div class="alert alert-success">@TempData["Success"]</div>
 }
-<a asp-action="Index" asp-route-projectId="@Model.CapstoneProjectId" class="btn btn-link">Back to list</a>
+
+<p>
+    @if (isStudent)
+    {
+        <a asp-action="Create" asp-route-projectId="@project.Id" class="btn btn-success">+ Submit Document</a>
+    }
+    <a asp-controller="CapstoneProjects" asp-action="Details" asp-route-id="@project.Id"
+       class="btn btn-outline-secondary">Back to Project</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No documents submitted yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td>@d.Title</td>
+                        <td>@d.DocumentType</td>
+                        <td><a asp-action="Download" asp-route-id="@d.Id">@d.FileName</a></td>
+                        <td>@((d.FileSize / 1024.0).ToString("0.#")) KB</td>
+                        <td>
+                            <span class="badge @(d.Status == "Approved" ? "bg-success" : d.Status == "Under Review" ? "bg-warning text-dark" : "bg-secondary")">@d.Status</span>
+                        </td>
+                        <td>@d.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                            <a asp-controller="Feedbacks" asp-action="Index" asp-route-projectId="@project.Id" asp-route-documentId="@d.Id" class="btn btn-sm btn-outline-success">Feedback</a>
+                            @if (isStudent)
+                            {
+                                <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
