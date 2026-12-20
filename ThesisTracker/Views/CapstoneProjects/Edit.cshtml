@@ -1,11 +1,13 @@
 ﻿@model ThesisTracker.Models.CapstoneProject
 @{
     ViewData["Title"] = "Edit Capstone Project";
+    var students = ViewData["Students"] as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var member1Name = ViewData["Member1Name"] as string ?? "";
 }
 
 <h1 class="h3 mb-3">Edit Capstone Project</h1>
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" id="editProjectForm">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="Id" />
     <div class="mb-3">
@@ -15,7 +17,17 @@
     </div>
     <div class="mb-3">
         <label asp-for="Course" class="form-label"></label>
-        <input asp-for="Course" class="form-control" />
+        <select asp-for="Course" class="form-select">
+            <option value="">Select course / program</option>
+            <option value="BSIT">BS Information Technology (BSIT)</option>
+            <option value="BSIS">BS Information Systems (BSIS)</option>
+            <option value="BSEMC">BS Entertainment &amp; Multimedia Computing (BSEMC)</option>
+            <option value="BSCpE">BS Computer Engineering (BSCpE)</option>
+            <option value="BSCS">BS Computer Science (BSCS)</option>
+            <option value="BSECE">BS Electronics Engineering (BSECE)</option>
+            <option value="BSEE">BS Electrical Engineering (BSEE)</option>
+            <option value="BSIE">BS Industrial Engineering (BSIE)</option>
+        </select>
         <span asp-validation-for="Course" class="text-danger"></span>
     </div>
     <div class="mb-3">
@@ -24,8 +36,34 @@
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="GroupMembers" class="form-label"></label>
-        <input asp-for="GroupMembers" class="form-control" />
+        <label class="form-label">Group Members (2 to 4 total)</label>
+        <input type="hidden" asp-for="GroupMembers" id="GroupMembersHidden" />
+
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label small text-muted">Member 1 (Project Owner)</label>
+                <input type="text" class="form-control" value="@member1Name" disabled />
+            </div>
+
+            @for (var i = 0; i < 3; i++)
+            {
+                var isOptional = i >= 1;
+                <div class="col-md-6">
+                    <label class="form-label small text-muted" for="memberSelect_@i">
+                        Member @(i + 2) @(isOptional ? "(Optional)" : "(Required)")
+                    </label>
+                    <select id="memberSelect_@i" class="form-select member-dropdown">
+                        <option value="">@(isOptional ? "N/A" : "Select member")</option>
+                        @foreach (var s in students)
+                        {
+                            <option value="@s.Text">@s.Text</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+
+        <div id="memberCountError" class="text-danger small mt-1 d-none"></div>
         <span asp-validation-for="GroupMembers" class="text-danger"></span>
     </div>
     <div class="mb-3">
@@ -51,4 +89,97 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        (function () {
+            const selects = Array.from(document.querySelectorAll(".member-dropdown"));
+            const hidden = document.getElementById("GroupMembersHidden");
+            const errorEl = document.getElementById("memberCountError");
+            const form = hidden ? hidden.closest("form") : null;
+            if (!selects.length || !hidden || !form) return;
+
+            function showError(msg) {
+                errorEl.textContent = msg;
+                errorEl.classList.remove("d-none");
+            }
+
+            function clearError() {
+                errorEl.textContent = "";
+                errorEl.classList.add("d-none");
+            }
+
+            function syncAndValidate(showRequiredErrors) {
+                const chosen = selects.map(s => s.value.trim()).filter(Boolean);
+
+                // Prevent duplicate selections across dropdowns
+                const seen = new Set();
+                let hasDuplicate = false;
+                for (const s of selects) {
+                    const v = s.value.trim();
+                    if (!v) continue;
+                    if (seen.has(v.toLowerCase())) {
+                        hasDuplicate = true;
+                    }
+                    seen.add(v.toLowerCase());
+                }
+
+                // Disable already-picked names in other dropdowns (keeps current value enabled)
+                selects.forEach((current, idx) => {
+                    const currentVal = current.value;
+                    const takenElsewhere = new Set(
+                        selects
+                            .filter((_, i) => i !== idx)
+                            .map(s => s.value.trim().toLowerCase())
+                            .filter(Boolean)
+                    );
+
+                    Array.from(current.options).forEach(opt => {
+                        if (!opt.value) return; // keep placeholder / N/A enabled
+                        opt.disabled = opt.value !== currentVal && takenElsewhere.has(opt.value.toLowerCase());
+                    });
+                });
+
+                hidden.value = chosen.join(", ");
+
+                if (hasDuplicate) {
+                    showError("Each selected group member must be unique.");
+                    return false;
+                }
+
+                if (chosen.length < 1 || chosen.length > 3) {
+                    if (showRequiredErrors) {
+                        showError("Please select 1 to 3 additional group members (Members 3 and 4 can be N/A).");
+                    }
+                    return false;
+                }
+
+                clearError();
+                return true;
+            }
+
+            // Pre-fill on Edit or after a failed POST (Members 2–4 only)
+            if (hidden.value) {
+                const existing = hidden.value
+                    .split(",")
+                    .map(s => s.trim())
+                    .filter(Boolean);
+
+                existing.slice(0, 3).forEach((name, idx) => {
+                    const match = Array.from(selects[idx].options)
+                        .find(o => o.value.toLowerCase() === name.toLowerCase());
+                    if (match) selects[idx].value = match.value;
+                });
+            }
+
+            syncAndValidate(false);
+
+            selects.forEach(s => s.addEventListener("change", () => syncAndValidate(true)));
+
+            form.addEventListener("submit", function (e) {
+                if (!syncAndValidate(true)) {
+                    e.preventDefault();
+                    selects[0].focus();
+                }
+            });
+        })();
+    </script>
 }

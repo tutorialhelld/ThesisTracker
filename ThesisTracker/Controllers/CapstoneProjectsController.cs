@@ -55,6 +55,24 @@ namespace ThesisTracker.Controllers
 
             ViewData["Advisers"] = new SelectList(advisers, "Id", "FullName", selectedId);
         }
+        private async Task LoadStudentsAsync(int? excludeUserId = null, IEnumerable<string>? selectedNames = null)
+        {
+            var selectedSet = (selectedNames ?? Enumerable.Empty<string>())
+                .Select(s => s.Trim())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var students = await _context.Users
+                .Where(u => u.Role == "Student" && (!excludeUserId.HasValue || u.Id != excludeUserId.Value))
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+
+            ViewData["Students"] = students.Select(u => new SelectListItem
+            {
+                Value = u.Id.ToString(),
+                Text = u.FullName,
+                Selected = selectedSet.Contains(u.FullName)
+            }).ToList();
+        }
 
         private async Task<UserAccount?> FindAdviserAsync(int? adviserId)
         {
@@ -112,6 +130,7 @@ namespace ThesisTracker.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadAdvisersAsync();
+            await LoadStudentsAsync();
             return View(new CapstoneProject());
         }
 
@@ -119,16 +138,40 @@ namespace ThesisTracker.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Student")]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject project)
+           [Bind("Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject project)
         {
+            var currentUser = await _context.Users.FindAsync(CurrentUserId);
+            var member1Name = currentUser?.FullName ?? User.Identity?.Name ?? "You";
+
+            var otherMembers = (project.GroupMembers ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(m => !string.Equals(m, "N/A", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(m, member1Name, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (otherMembers.Count < 1 || otherMembers.Count > 3)
+            {
+                ModelState.AddModelError(
+                    nameof(CapstoneProject.GroupMembers),
+                    "Please select 1 to 3 additional group members.");
+            }
+
             var adviser = await FindAdviserAsync(project.AdviserId);
 
             if (!ModelState.IsValid)
             {
+                ViewData["Member1Name"] = member1Name;
+                project.GroupMembers = string.Join(", ", otherMembers);
                 await LoadAdvisersAsync(project.AdviserId);
+                await LoadStudentsAsync(excludeUserId: CurrentUserId, selectedNames: otherMembers);
                 return View(project);
             }
 
+            var allMembers = new List<string> { member1Name };
+            allMembers.AddRange(otherMembers);
+
+            project.GroupMembers = string.Join(", ", allMembers);
             project.AdviserName = adviser!.FullName;
             project.OwnerId = CurrentUserId;
             project.DateCreated = DateTime.Now;
@@ -144,10 +187,25 @@ namespace ThesisTracker.Controllers
         [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Edit(int? id)
         {
-            var project = await FindProjectAsync(id);
+            var project = await _context.CapstoneProjects
+                .Include(p => p.Owner)
+                .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return NotFound();
 
+            var member1Name = project.Owner?.FullName ?? "Owner";
+            ViewData["Member1Name"] = member1Name;
+
+            var otherMembers = (project.GroupMembers ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(m => !string.Equals(m, "N/A", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(m, member1Name, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            // Keep only Members 2–4 in the hidden field so the JS dropdown pre-fill lines up
+            project.GroupMembers = string.Join(", ", otherMembers);
+
             await LoadAdvisersAsync(project.AdviserId);
+            await LoadStudentsAsync(excludeUserId: project.OwnerId, selectedNames: otherMembers);
             return View(project);
         }
 
@@ -155,13 +213,36 @@ namespace ThesisTracker.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Student,Faculty")]
         public async Task<IActionResult> Edit(
-            int id,
-            [Bind("Id,Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject input)
+     int id,
+     [Bind("Id,Title,Description,Course,GroupMembers,AdviserId")] CapstoneProject input)
         {
             if (id != input.Id) return NotFound();
 
-            var project = await FindProjectAsync(id);
+            var project = await _context.CapstoneProjects
+                .Include(p => p.Owner)
+                .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return NotFound();
+
+            var allowed = User.IsInRole("Administrator")
+                || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
+                || project.OwnerId == CurrentUserId;
+            if (!allowed) return NotFound();
+
+            var member1Name = project.Owner?.FullName ?? "Owner";
+
+            var otherMembers = (input.GroupMembers ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(m => !string.Equals(m, "N/A", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(m, member1Name, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (otherMembers.Count < 1 || otherMembers.Count > 3)
+            {
+                ModelState.AddModelError(
+                    nameof(CapstoneProject.GroupMembers),
+                    "Please select 1 to 3 additional group members.");
+            }
 
             UserAccount? newAdviser = null;
             if (User.IsInRole("Student"))
@@ -169,16 +250,22 @@ namespace ThesisTracker.Controllers
 
             if (!ModelState.IsValid)
             {
+                ViewData["Member1Name"] = member1Name;
+                input.GroupMembers = string.Join(", ", otherMembers);
                 input.AdviserId = project.AdviserId;
                 input.AdviserName = project.AdviserName;
                 await LoadAdvisersAsync(User.IsInRole("Student") ? input.AdviserId : project.AdviserId);
+                await LoadStudentsAsync(excludeUserId: project.OwnerId, selectedNames: otherMembers);
                 return View(input);
             }
+
+            var allMembers = new List<string> { member1Name };
+            allMembers.AddRange(otherMembers);
 
             project.Title = input.Title;
             project.Description = input.Description;
             project.Course = input.Course;
-            project.GroupMembers = input.GroupMembers;
+            project.GroupMembers = string.Join(", ", allMembers);
 
             if (newAdviser != null)
             {
