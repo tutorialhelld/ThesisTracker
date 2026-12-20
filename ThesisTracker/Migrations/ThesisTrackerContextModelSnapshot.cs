@@ -263,6 +263,33 @@ namespace ThesisTracker.Migrations
                     b.ToTable("Panelists");
                 });
 
+            modelBuilder.Entity("ThesisTracker.Models.ProjectMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CapstoneProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("CapstoneProjectId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("ProjectMembers");
+                });
+
             modelBuilder.Entity("ThesisTracker.Models.ProjectTask", b =>
                 {
                     b.Property<int>("Id")
@@ -404,6 +431,25 @@ namespace ThesisTracker.Migrations
                         .IsRequired();
 
                     b.Navigation("CapstoneProject");
+                });
+
+            modelBuilder.Entity("ThesisTracker.Models.ProjectMember", b =>
+                {
+                    b.HasOne("ThesisTracker.Models.CapstoneProject", "CapstoneProject")
+                        .WithMany()
+                        .HasForeignKey("CapstoneProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ThesisTracker.Models.UserAccount", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CapstoneProject");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("ThesisTracker.Models.ProjectTask", b =>

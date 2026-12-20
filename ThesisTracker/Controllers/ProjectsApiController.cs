@@ -28,7 +28,8 @@ namespace ThesisTracker.Controllers
             var query = _context.CapstoneProjects.AsQueryable();
 
             if (User.IsInRole("Student"))
-                query = query.Where(p => p.OwnerId == CurrentUserId);
+                query = query.Where(p => p.OwnerId == CurrentUserId
+                    || _context.ProjectMembers.Any(m => m.CapstoneProjectId == p.Id && m.StudentId == CurrentUserId));
             else if (User.IsInRole("Faculty"))
                 query = query.Where(p => p.AdviserId == CurrentUserId);
 

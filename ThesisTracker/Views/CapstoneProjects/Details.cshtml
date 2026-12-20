@@ -1,14 +1,17 @@
 ﻿@model ThesisTracker.Models.CapstoneProject
+@using System.Security.Claims
 @{
+    var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+    var isOwner = User.IsInRole("Student") && Model.OwnerId == currentId;
     ViewData["Title"] = "Project Details";
 }
 
 <h1 class="h3 mb-3">@Model.Title</h1>
 
 <dl class="row">
-    @if (!User.IsInRole("Student"))
+    @if (!isOwner)
     {
-        <dt class="col-sm-3">Student</dt>
+        <dt class="col-sm-3">Project Leader</dt>
         <dd class="col-sm-9">@(Model.Owner?.FullName ?? "-")</dd>
     }
 
@@ -46,11 +49,11 @@
 <a asp-controller="DefenseSchedules" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Defense Schedule</a>
 <a asp-controller="CapstoneDocuments" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Documents</a>
 <a asp-controller="Feedbacks" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-success">Feedback</a>
-@if (!User.IsInRole("Administrator"))
+@if (!User.IsInRole("Administrator") && (isOwner || !User.IsInRole("Student")))
 {
     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
 }
-@if (User.IsInRole("Student"))
+@if (isOwner)
 {
     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
 }

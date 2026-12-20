@@ -28,7 +28,8 @@ namespace ThesisTracker.Controllers
                 .AsQueryable();
 
             if (User.IsInRole("Student"))
-                projects = projects.Where(p => p.OwnerId == userId);
+                projects = projects.Where(p => p.OwnerId == userId
+                    || _context.ProjectMembers.Any(m => m.CapstoneProjectId == p.Id && m.StudentId == userId));
             else if (User.IsInRole("Faculty"))
                 projects = projects.Where(p => p.AdviserId == userId);
 

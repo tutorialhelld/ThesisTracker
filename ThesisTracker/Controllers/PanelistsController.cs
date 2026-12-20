@@ -29,7 +29,8 @@ namespace ThesisTracker.Controllers
 
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
-                || project.OwnerId == CurrentUserId;
+                || project.OwnerId == CurrentUserId
+                || await _context.ProjectMembers.AnyAsync(m => m.CapstoneProjectId == project.Id && m.StudentId == CurrentUserId);
             if (!allowed) return null;
 
             return project;

@@ -43,6 +43,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 var app = builder.Build();
 
 await DbSeeder.SeedAdminAsync(app.Services);
+await DbSeeder.BackfillProjectMembersAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
 {

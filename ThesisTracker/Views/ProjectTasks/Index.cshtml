@@ -1,9 +1,11 @@
 ﻿@model List<ThesisTracker.Models.ProjectTask>
+@using System.Security.Claims
 
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
-    var isStudent = User.IsInRole("Student");
-    var canTick = isStudent || User.IsInRole("Faculty");   // student owner or the faculty adviser
+    var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+    var isStudent = User.IsInRole("Student") && project.OwnerId == currentId;
+    var canTick = isStudent || User.IsInRole("Faculty");
     ViewData["Title"] = "Milestones and Progress";
 
     int total = Model.Count;

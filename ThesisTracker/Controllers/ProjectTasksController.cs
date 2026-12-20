@@ -19,7 +19,6 @@ namespace ThesisTracker.Controllers
 
         private int CurrentUserId =>
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
-
         private async Task<CapstoneProject?> FindProjectAsync(int? projectId)
         {
             if (projectId == null) return null;
@@ -28,7 +27,8 @@ namespace ThesisTracker.Controllers
             if (project == null) return null;
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
-                || project.OwnerId == CurrentUserId;
+                || project.OwnerId == CurrentUserId
+                || await _context.ProjectMembers.AnyAsync(m => m.CapstoneProjectId == project.Id && m.StudentId == CurrentUserId);
             if (!allowed) return null;
 
             return project;
@@ -41,6 +41,7 @@ namespace ThesisTracker.Controllers
             return await _context.CapstoneProjects
                 .FirstOrDefaultAsync(p => p.Id == projectId && p.OwnerId == CurrentUserId);
         }
+
         private async Task<ProjectTask?> FindOwnTaskAsync(int? id)
         {
             if (id == null) return null;

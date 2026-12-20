@@ -7,6 +7,8 @@ using ThesisTracker.Models;
 
 namespace ThesisTracker.Controllers
 {
+    // Students: submit, edit and delete documents of their OWN projects.
+    // Faculty instructors: view and download documents of every project (review only).
     [Authorize]
     public class CapstoneDocumentsController : Controller
     {
@@ -32,7 +34,8 @@ namespace ThesisTracker.Controllers
             if (project == null) return null;
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
-                || project.OwnerId == CurrentUserId;
+                || project.OwnerId == CurrentUserId
+                || await _context.ProjectMembers.AnyAsync(m => m.CapstoneProjectId == project.Id && m.StudentId == CurrentUserId);
             if (!allowed) return null;
 
             return project;
@@ -86,6 +89,7 @@ namespace ThesisTracker.Controllers
             if (file.Length > MaxFileSize)
                 ModelState.AddModelError("File", "The file must be 10 MB or smaller.");
         }
+
         public async Task<IActionResult> Index(int? projectId)
         {
             var project = await FindProjectAsync(projectId);
@@ -106,8 +110,12 @@ namespace ThesisTracker.Controllers
             var doc = await FindDocumentInfoAsync(id, ownOnly: false);
             if (doc == null) return NotFound();
 
+            ViewData["IsOwner"] = await _context.CapstoneProjects
+                .AnyAsync(p => p.Id == doc.CapstoneProjectId && p.OwnerId == CurrentUserId);
+
             return View(doc);
         }
+
         public async Task<IActionResult> Download(int? id)
         {
             var info = await FindDocumentInfoAsync(id, ownOnly: false);
@@ -118,6 +126,7 @@ namespace ThesisTracker.Controllers
 
             return File(file.FileContent, file.ContentType, file.FileName);
         }
+
         private async Task<string?> GetClosedMessageAsync(int projectId)
         {
             var dueDates = await _context.Deadlines

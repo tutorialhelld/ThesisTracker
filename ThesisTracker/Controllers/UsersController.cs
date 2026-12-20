@@ -192,6 +192,9 @@ namespace ThesisTracker.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var memberships = _context.ProjectMembers.Where(m => m.StudentId == id);
+            _context.ProjectMembers.RemoveRange(memberships);
+
             _context.Users.Remove(user);
             await _context.SaveChangesAsync();
 

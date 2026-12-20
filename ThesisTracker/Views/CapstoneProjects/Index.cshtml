@@ -1,6 +1,8 @@
 ﻿@model IEnumerable<ThesisTracker.Models.CapstoneProject>
+@using System.Security.Claims
 @{
     var isStudent = User.IsInRole("Student");
+    var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
     var isAdmin = User.IsInRole("Administrator");
     var isStaff = !isStudent;
     ViewData["Title"] = isAdmin ? "All Capstone Projects" : isStaff ? "Projects I Advise" : "My Capstone Projects";
@@ -54,8 +56,16 @@ else
         <tbody>
             @foreach (var item in Model)
             {
+                var isOwner = isStudent && item.OwnerId == currentId;
                 <tr>
-                    <td>@item.Title</td>
+                    <td>
+                        @item.Title
+                        @if (isStudent && !isOwner)
+                        {
+                            <span class="badge bg-secondary ms-1">Group project</span>
+                            <div><small class="text-muted">Leader: @(item.Owner?.FullName ?? "-")</small></div>
+                        }
+                    </td>
                     @if (isStaff)
                     {
                         <td>@(item.Owner?.FullName ?? "-")</td>
@@ -70,11 +80,11 @@ else
                     <td>@item.DateCreated.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
-                        @if (!isAdmin)
+                        @if (!isAdmin && (!isStudent || isOwner))
                         {
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                         }
-                        @if (isStudent)
+                        @if (isOwner)
                         {
                             <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
                         }

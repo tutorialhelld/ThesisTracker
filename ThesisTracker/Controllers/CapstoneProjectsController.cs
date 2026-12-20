@@ -32,7 +32,8 @@ namespace ThesisTracker.Controllers
             if (project == null) return null;
             var allowed = User.IsInRole("Administrator")
                 || (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
-                || project.OwnerId == CurrentUserId;
+                || project.OwnerId == CurrentUserId
+                || await _context.ProjectMembers.AnyAsync(m => m.CapstoneProjectId == project.Id && m.StudentId == CurrentUserId);
             if (!allowed) return null;
 
             return project;
@@ -74,6 +75,54 @@ namespace ThesisTracker.Controllers
             }).ToList();
         }
 
+        private async Task<List<UserAccount>> ResolveMembersAsync(IEnumerable<string> names, int ownerId)
+        {
+            var students = await _context.Users
+                .Where(u => u.Role == "Student" && u.Id != ownerId)
+                .ToListAsync();
+
+            var found = new List<UserAccount>();
+            foreach (var name in names)
+            {
+                var matches = students
+                    .Where(u => string.Equals(u.FullName.Trim(), name, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (matches.Count > 1)
+                    ModelState.AddModelError(nameof(CapstoneProject.GroupMembers),
+                        "More than one student is named \"" + name + "\". Please ask the admin to make the names different.");
+                else if (matches.Count == 1)
+                    found.Add(matches[0]);
+                else
+                    ModelState.AddModelError(nameof(CapstoneProject.GroupMembers),
+                        "Could not find a student account named \"" + name + "\". Please pick the member from the list again.");
+            }
+
+            return found;
+        }
+
+        private async Task SyncMembersAsync(CapstoneProject project, List<UserAccount> students)
+        {
+            var current = project.Id == 0
+                ? new List<ProjectMember>()
+                : await _context.ProjectMembers.Where(m => m.CapstoneProjectId == project.Id).ToListAsync();
+
+            var keep = students.Select(u => u.Id).ToHashSet();
+
+            _context.ProjectMembers.RemoveRange(current.Where(m => !keep.Contains(m.StudentId)));
+
+            var already = current.Select(m => m.StudentId).ToHashSet();
+            foreach (var student in students.Where(u => !already.Contains(u.Id)))
+            {
+                _context.ProjectMembers.Add(new ProjectMember
+                {
+                    CapstoneProject = project,
+                    StudentId = student.Id,
+                    AddedAt = DateTime.Now
+                });
+            }
+        }
+
         private async Task<UserAccount?> FindAdviserAsync(int? adviserId)
         {
             if (adviserId == null)
@@ -99,7 +148,8 @@ namespace ThesisTracker.Controllers
                 .AsQueryable();
 
             if (User.IsInRole("Student"))
-                projects = projects.Where(p => p.OwnerId == CurrentUserId);
+                projects = projects.Where(p => p.OwnerId == CurrentUserId
+                    || _context.ProjectMembers.Any(m => m.CapstoneProjectId == p.Id && m.StudentId == CurrentUserId));
             else if (User.IsInRole("Faculty"))
                 projects = projects.Where(p => p.AdviserId == CurrentUserId);
 
@@ -158,6 +208,7 @@ namespace ThesisTracker.Controllers
             }
 
             var adviser = await FindAdviserAsync(project.AdviserId);
+            var memberAccounts = await ResolveMembersAsync(otherMembers, CurrentUserId);
 
             if (!ModelState.IsValid)
             {
@@ -177,6 +228,7 @@ namespace ThesisTracker.Controllers
             project.DateCreated = DateTime.Now;
 
             _context.Add(project);
+            await SyncMembersAsync(project, memberAccounts);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Capstone project created.";
@@ -192,6 +244,10 @@ namespace ThesisTracker.Controllers
                 .FirstOrDefaultAsync(p => p.Id == id);
             if (project == null) return NotFound();
 
+            var canEdit = (User.IsInRole("Faculty") && project.AdviserId == CurrentUserId)
+                || project.OwnerId == CurrentUserId;
+            if (!canEdit) return NotFound();
+
             var member1Name = project.Owner?.FullName ?? "Owner";
             ViewData["Member1Name"] = member1Name;
 
@@ -201,7 +257,6 @@ namespace ThesisTracker.Controllers
                          && !string.Equals(m, member1Name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            // Keep only Members 2–4 in the hidden field so the JS dropdown pre-fill lines up
             project.GroupMembers = string.Join(", ", otherMembers);
 
             await LoadAdvisersAsync(project.AdviserId);
@@ -248,6 +303,8 @@ namespace ThesisTracker.Controllers
             if (User.IsInRole("Student"))
                 newAdviser = await FindAdviserAsync(input.AdviserId);
 
+            var memberAccounts = await ResolveMembersAsync(otherMembers, project.OwnerId);
+
             if (!ModelState.IsValid)
             {
                 ViewData["Member1Name"] = member1Name;
@@ -266,6 +323,7 @@ namespace ThesisTracker.Controllers
             project.Description = input.Description;
             project.Course = input.Course;
             project.GroupMembers = string.Join(", ", allMembers);
+            await SyncMembersAsync(project, memberAccounts);
 
             if (newAdviser != null)
             {
