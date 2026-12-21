@@ -4,12 +4,23 @@
 @{
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
     var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
-    var isStudent = User.IsInRole("Student") && project.OwnerId == currentId; // only the project leader can submit/edit/delete
+    var isStudent = User.IsInRole("Student") && project.OwnerId == currentId;
     ViewData["Title"] = "Capstone Documents";
 }
 
 <h1 class="h3 mt-4">@ViewData["Title"]</h1>
 <p class="text-muted">@project.Title</p>
+
+@if (User.IsInRole("Student") && project.OwnerId != currentId)
+{
+    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+        <span aria-hidden="true">&#9432;</span>
+        <div>
+            <strong>View only.</strong> You are a member of this group project. Only the
+            <strong>project leader (Member 1)</strong> can add, edit or delete anything here.
+        </div>
+    </div>
+}
 
 @if (TempData["Success"] != null)
 {
@@ -39,7 +50,6 @@ else
                     <th>Type</th>
                     <th>File</th>
                     <th>Size</th>
-                    <th>Status</th>
                     <th>Submitted</th>
                     <th></th>
                 </tr>
@@ -52,9 +62,6 @@ else
                         <td>@d.DocumentType</td>
                         <td><a asp-action="Download" asp-route-id="@d.Id">@d.FileName</a></td>
                         <td>@((d.FileSize / 1024.0).ToString("0.#")) KB</td>
-                        <td>
-                            <span class="badge @(d.Status == "Approved" ? "bg-success" : d.Status == "Under Review" ? "bg-warning text-dark" : "bg-secondary")">@d.Status</span>
-                        </td>
                         <td>@d.UploadedAt.ToString("MMM dd, yyyy h:mm tt")</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Details</a>

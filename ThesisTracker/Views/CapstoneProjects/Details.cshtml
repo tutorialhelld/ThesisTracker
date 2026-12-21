@@ -8,6 +8,17 @@
 
 <h1 class="h3 mb-3">@Model.Title</h1>
 
+@if (User.IsInRole("Student") && !isOwner)
+{
+    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+        <span aria-hidden="true">&#9432;</span>
+        <div>
+            <strong>View only.</strong> You are a member of this group project. Only the
+            <strong>project leader (Member 1)</strong> can add, edit or delete anything here.
+        </div>
+    </div>
+}
+
 <dl class="row">
     @if (!isOwner)
     {
@@ -57,4 +68,4 @@
 {
     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
 }
-<a asp-action="Index" class="btn btn-link">Back to list</a>
+<a asp-action="Index" class="btn btn-link">Back to list</a> 

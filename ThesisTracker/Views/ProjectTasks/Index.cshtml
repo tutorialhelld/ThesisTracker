@@ -5,7 +5,8 @@
     var project = (ThesisTracker.Models.CapstoneProject)ViewData["Project"]!;
     var currentId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
     var isStudent = User.IsInRole("Student") && project.OwnerId == currentId;
-    var canTick = isStudent || User.IsInRole("Faculty");
+    var canTick = isStudent || User.IsInRole("Faculty");   // student owner or the faculty adviser
+    var isMember = User.IsInRole("Student") && project.OwnerId != currentId;
     ViewData["Title"] = "Milestones and Progress";
 
     int total = Model.Count;
@@ -15,6 +16,17 @@
 
 <h1 class="h3 mt-4">@ViewData["Title"]</h1>
 <p class="text-muted">@project.Title</p>
+
+@if (isMember)
+{
+    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+        <span aria-hidden="true">&#9432;</span>
+        <div>
+            <strong>View only.</strong> You are a member of this group project. Only the
+            <strong>project leader (Member 1)</strong> can add, edit, delete or tick off tasks here.
+        </div>
+    </div>
+}
 
 @if (TempData["Success"] != null)
 {
@@ -53,7 +65,7 @@
         @(isStudent
             ? "No tasks yet. Add your major capstone tasks, then tick each one when it is finished."
             : "The student has not added any tasks yet.")
-    </p>
+</p>
 }
 else
 {

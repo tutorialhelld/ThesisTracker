@@ -6,6 +6,17 @@
 
 <h1 class="h3 mt-4 mb-3">@ViewData["Title"]</h1>
 
+@if (User.IsInRole("Student") && !(bool)(ViewData["IsOwner"] ?? false))
+{
+    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+        <span aria-hidden="true">&#9432;</span>
+        <div>
+            <strong>View only.</strong> You are a member of this group project. Only the
+            <strong>project leader (Member 1)</strong> can add, edit or delete anything here.
+        </div>
+    </div>
+}
+
 <dl class="row">
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Title)</dt>
     <dd class="col-sm-9">@Model.Title</dd>
@@ -27,7 +38,7 @@
 </dl>
 
 <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-success">Download File</a>
-@if (User.IsInRole("Student"))
+@if (User.IsInRole("Student") && (bool)(ViewData["IsOwner"] ?? false))
 {
     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
 }

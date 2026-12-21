@@ -16,6 +16,14 @@
     }
 </div>
 
+@if (isStudent && Model.Any(p => p.OwnerId != currentId))
+{
+    <div class="alert alert-info" role="alert">
+        <strong>Group projects are view only.</strong> Projects marked "Group project" were added by their
+        <strong>project leader (Member 1)</strong>. Only the leader can add, edit or delete them.
+    </div>
+}
+
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
